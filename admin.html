@@ -59,7 +59,7 @@
 </head>
 <body>
 <div class="wrap">
-  <nav><a id="nav-ev">ניהול אירועים</a><a class="on">חוזים</a></nav>
+  <nav><a id="nav-home">בית</a><a id="nav-ev">ניהול אירועים</a><a class="on">חוזים</a></nav>
   <h1>יצירת חוזה חדש</h1>
   <p class="sub">ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
 
@@ -129,6 +129,7 @@ const KEY = decodeURIComponent((location.hash || '').slice(1));
 let D = null;
 const $ = id => document.getElementById(id);
 $('nav-ev').href = $('r-ev').href = 'events.html#' + encodeURIComponent(KEY);
+$('nav-home').href = 'home.html#' + encodeURIComponent(KEY);
 // opened from the events screen ("יצירת חוזה" on a wedding): the contract is linked to that calendar event
 let EVENT_ID = new URLSearchParams(location.search).get('event') || '';
 let PREFILL = null, PHONE = '';                     // from the booking form: names + e-mail for the signing page, phone for WhatsApp

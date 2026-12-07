@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="עפרה צלמת">
+<title>עפרה צלמת · המערכת שלי</title>
+<base target="_top">
+<style>
+  :root { --paper:#fbf8f3; --card:#fff; --ink:#2a2522; --soft:#6f665e; --line:#e9e1d6; --accent:#a0785a; --accent-soft:#f4ece3;
+          --ok:#4f7a5f; --ok-soft:#e8f1eb; --warn:#b5763a; --warn-soft:#f8ede0; --err:#b4533f; --err-soft:#f8e6e1;
+          --serif:"Frank Ruhl Libre","David Libre","David","Times New Roman",serif; --sans:-apple-system,"Assistant","Segoe UI",Arial,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 var(--sans); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
+  nav { display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap; }
+  nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; font-size:14px; }
+  nav a.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .hello { font-family:var(--serif); font-weight:500; font-size:32px; margin:0; }
+  .date { color:var(--soft); margin:2px 0 22px; }
+  [hidden] { display:none !important; }
+
+  /* today */
+  .today { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:18px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; text-decoration:none; color:inherit; }
+  .stat b { display:block; font-family:var(--serif); font-size:30px; font-weight:500; line-height:1.1; }
+  .stat span { color:var(--soft); font-size:13px; }
+  .stat.warn b { color:var(--warn); } .stat.err b { color:var(--err); }
+  .next { background:var(--accent-soft); border-radius:16px; padding:14px 18px; margin-bottom:18px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .next .lbl { color:var(--accent); font-size:13px; font-weight:600; }
+  .next .who { font-size:18px; font-weight:650; }
+  .next .when { color:var(--soft); font-size:14px; }
+  .todo { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-bottom:26px; }
+  .todo h3 { margin:0 0 4px; font-size:15px; display:flex; justify-content:space-between; }
+  .todo h3 a { font-size:13px; font-weight:400; color:var(--accent); text-decoration:none; }
+  .todo ul { list-style:none; margin:0; padding:0; }
+  .todo li { padding:6px 0; border-top:1px solid var(--line); font-size:14px; }
+  .todo li:first-child { border-top:0; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--warn); margin-inline-end:8px; }
+  .dot.err { background:var(--err); }
+  .muted { color:var(--soft); font-size:13px; }
+
+  /* tiles */
+  h2 { font-family:var(--serif); font-weight:500; font-size:20px; margin:0 0 10px; }
+  .tiles { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:28px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; text-decoration:none; color:inherit;
+          display:flex; flex-direction:column; gap:6px; transition: transform .12s ease, box-shadow .12s ease; min-height:120px; }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(60,40,20,.08); }
+  .tile .ic { font-size:26px; }
+  .tile .t { font-weight:650; font-size:16px; }
+  .tile .d { color:var(--soft); font-size:13px; }
+  .tile.main { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tile.main .d { color:#d9cfc4; }
+  .links { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+  .link { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; text-decoration:none; color:inherit; display:flex; gap:10px; align-items:center; }
+  .link .ic { font-size:20px; } .link .t { font-size:14px; font-weight:600; } .link .d { color:var(--soft); font-size:12px; }
+  .foot { margin-top:30px; color:var(--soft); font-size:12px; text-align:center; }
+  @media (max-width: 760px) {
+    .today { grid-template-columns: repeat(2, 1fr); }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile.main { grid-column: span 2; min-height: 0; }
+    .links { grid-template-columns: 1fr 1fr; }
+    .hello { font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="on" id="nav-home">בית</a><a id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
+
+  <h1 class="hello" id="hello">שלום עפרה</h1>
+  <p class="date" id="date"></p>
+
+  <div class="next" id="next" hidden></div>
+
+  <div class="today" id="today">
+    <a class="stat" data-go="events"><b id="s-up">·</b><span>חתונות קרובות</span></a>
+    <a class="stat" data-go="events"><b id="s-edit">·</b><span>בעריכה</span></a>
+    <a class="stat" data-go="events"><b id="s-alb">·</b><span>אלבומים בתהליך</span></a>
+    <a class="stat" data-go="events" id="s-todo-box"><b id="s-todo">·</b><span>דורש טיפול</span></a>
+  </div>
+
+  <div class="todo" id="todo" hidden></div>
+
+  <h2>המערכת שלי</h2>
+  <div class="tiles">
+    <a class="tile main" data-go="events"><span class="ic">📅</span><span class="t">ניהול אירועים</span><span class="d">כל החתונות: לפני, אחרי, אלבומים, הודעות לזוגות</span></a>
+    <a class="tile" data-go="contract"><span class="ic">✍️</span><span class="t">חוזה חדש</span><span class="d">יצירת חוזה וקישור לחתימה דיגיטלית</span></a>
+    <a class="tile" data-go="contracts"><span class="ic">📄</span><span class="t">החוזים שלי</span><span class="d">סטטוס חתימות, PDF חתום, שליחה מחדש</span></a>
+  </div>
+
+  <h2>קיצורי דרך</h2>
+  <div class="links">
+    <a class="link" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r"><span class="ic">🗓️</span><span><span class="t">יומן</span><br><span class="d">Google Calendar</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1sVjyl0b2SewdiVEiubSW-FtRUaF2cfwmV7GMjj4NB24/edit"><span class="ic">📋</span><span><span class="t">טופס הסגירה</span><br><span class="d">התשובות של הזוגות</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://wfolio.com/my/disk"><span class="ic">🖼️</span><span><span class="t">wfolio</span><br><span class="d">גלריות וטעימות</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://liel.co.il/"><span class="ic">📕</span><span><span class="t">ליאל</span><br><span class="d">הזמנת אלבומים</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://mega.nz/fm"><span class="ic">☁️</span><span><span class="t">MEGA</span><br><span class="d">גיבויים וקטלוגים</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://app.icount.co.il/"><span class="ic">🧾</span><span><span class="t">iCount</span><br><span class="d">קבלות וחשבוניות</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://imagen-ai.com/"><span class="ic">✨</span><span><span class="t">Imagen</span><br><span class="d">עריכה אוטומטית</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://drive.google.com/drive/my-drive"><span class="ic">📁</span><span><span class="t">Drive</span><br><span class="d">חוזים חתומים ומסמכים</span></span></a>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
+function api(action, body) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, body || {})) })
+    .then(r => { if (!r.ok) throw new Error('תקלת תקשורת (' + r.status + ')'); return r.json(); })
+    .then(j => { if (j.error) throw new Error(j.error); return j.result; });
+}
+const KEY = decodeURIComponent((location.hash || '').slice(1));
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const K = '#' + encodeURIComponent(KEY);
+const PAGES = { events: 'events.html' + K, contract: 'admin.html' + K, contracts: 'admin.html' + K };
+$('nav-home').href = 'home.html' + K; $('nav-ev').href = PAGES.events; $('nav-ct').href = PAGES.contract;
+document.querySelectorAll('[data-go]').forEach(a => a.href = PAGES[a.dataset.go]);
+
+// greeting + date
+const h = new Date().getHours();
+$('hello').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב') + ', עפרה';
+$('date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// a short summary from the events screen's data (the same rules, kept simple here)
+const dayNum = iso => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5);
+function nameOf(e) { const f = e.form; return f && f.bride && f.groom ? f.bride.split(/\s+/)[0] + ' ו' + f.groom.split(/\s+/)[0] : e.name; }
+const delivered = e => !!(e.manual.delivered || (e.gallery && e.gallery.views > 0));
+function summary(d) {
+  const T = dayNum(d.today), D = d.deliveryDays || 60;
+  const n = e => dayNum(e.date) - T;
+  const up = d.events.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date));
+  const edit = d.events.filter(e => e.past && !delivered(e));
+  const alb = d.events.filter(e => e.past && delivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel));
+  const todo = [];
+  up.forEach(e => {
+    const m = e.manual, k = n(e);
+    if (!e.contract && !m.paper && k <= 90) todo.push([k <= 30, nameOf(e), 'אין עדיין חוזה']);
+    if (!m.call && k <= 30) todo.push([k <= 7, nameOf(e), 'שיחת תיאום']);
+    if (!m.paid && k <= 1) todo.push([true, nameOf(e), 'תזכורת על יתרת התשלום']);
+  });
+  edit.forEach(e => {
+    const left = D + n(e);
+    if (left <= 14) todo.push([left <= 7, nameOf(e), left < 0 ? 'באיחור במסירת הגלריה' : 'נשארו ' + left + ' ימים למסירה']);
+    if (n(e) >= -30 && n(e) <= -3 && !e.manual.taste && !(e.taste && e.taste.views > 0)) todo.push([n(e) <= -7, nameOf(e), 'לשלוח טעימה']);
+  });
+  // one line per wedding, as on the events screen
+  const by = {};
+  todo.forEach(([urgent, who, what]) => { const g = by[who] || (by[who] = [false, who, []]); g[0] = g[0] || urgent; g[2].push(what); });
+  todo.length = 0; Object.values(by).forEach(g => todo.push([g[0], g[1], g[2].join(' · ')]));
+  todo.sort((a, b) => b[0] - a[0]);
+
+  $('s-up').textContent = up.length; $('s-edit').textContent = edit.length;
+  $('s-alb').textContent = alb.length + (d.lielOrphans || []).length; $('s-todo').textContent = todo.length;
+  $('s-todo-box').className = 'stat ' + (todo.some(t => t[0]) ? 'err' : todo.length ? 'warn' : '');
+
+  if (up.length) {
+    const e = up[0], k = n(e);
+    $('next').hidden = false;
+    $('next').innerHTML = '<span class="lbl">' + (k === 0 ? 'היום מצלמים' : 'החתונה הבאה') + '</span><span class="who">' + esc(nameOf(e)) + '</span>' +
+      '<span class="when">' + (k === 0 ? (e.time ? 'ב-' + esc(e.time) : '') : k === 1 ? 'מחר' : 'בעוד ' + k + ' ימים') +
+      (e.form && e.form.venue ? ' · ' + esc(e.form.venue) : '') + '</span>';
+  }
+  $('todo').hidden = !todo.length;
+  $('todo').innerHTML = '<h3>דורש טיפול <a href="' + PAGES.events + '">לכל הפרטים ←</a></h3><ul>' +
+    todo.slice(0, 5).map(t => '<li><span class="dot ' + (t[0] ? 'err' : '') + '"></span><b>' + esc(t[1]) + '</b> · ' + esc(t[2]) + '</li>').join('') +
+    (todo.length > 5 ? '<li class="muted">ועוד ' + (todo.length - 5) + '...</li>' : '') + '</ul>';
+}
+api('events', { key: KEY }).then(summary).catch(e => {
+  $('today').hidden = true;
+  $('foot').textContent = 'לא הצלחתי לטעון את הסיכום: ' + (e.message || e) + '. אפשר להיכנס דרך קיצור הדרך "מסך חוזים".';
+});
+</script>
+</body>
+</html>

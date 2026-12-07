@@ -83,7 +83,7 @@
 </head>
 <body>
 <div class="wrap">
-  <nav><a class="on" id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
+  <nav><a id="nav-home">בית</a><a class="on" id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
   <h1>ניהול אירועים</h1>
   <p class="sub" id="sub">טוען את האירועים מהיומן...</p>
 
@@ -115,6 +115,7 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const safeUrl = u => /^https:\/\//.test(String(u || '')) ? u : '#';
 $('nav-ct').href = 'admin.html#' + encodeURIComponent(KEY);
+$('nav-home').href = 'home.html#' + encodeURIComponent(KEY);
 
 // ---- dates
 let TODAY = '';
@@ -479,7 +480,7 @@ function load() {
   });
 }
 load().catch(e => {
-  document.querySelector('.wrap').innerHTML = '<nav><a class="on">ניהול אירועים</a><a href="admin.html#' + esc(encodeURIComponent(KEY)) + '">חוזים</a></nav>' +
+  document.querySelector('.wrap').innerHTML = '<nav><a href="home.html#' + esc(encodeURIComponent(KEY)) + '">בית</a><a class="on">ניהול אירועים</a><a href="admin.html#' + esc(encodeURIComponent(KEY)) + '">חוזים</a></nav>' +
     '<section class="ev"><h2>לא הצלחתי לטעון</h2><p class="muted err-msg">' + esc(e.message || e) + '</p>' +
     '<p class="muted">יש לפתוח את המסך דרך קיצור הדרך, או דרך הלשונית "ניהול אירועים" במסך החוזים.</p></section>';
 });
