@@ -41,9 +41,8 @@
   .acts { display:flex; gap:2px; margin-inline-start:auto; }
   .ico { border:0; background:none; color:var(--soft); width:32px; height:32px; border-radius:10px; font-size:14px; }
   .ico:hover { background:#f1f1ec; }
-  .who { display:inline-flex; background:#f3f3ef; border-radius:99px; padding:2px; }
-  .who button { border:0; background:none; font-size:12px; padding:3px 10px; border-radius:99px; color:var(--soft); }
-  .who button.on { background:var(--accent); color:#fff; }
+  .row .where.need input { background:#fbf3e9; }
+  .row .where.need input::placeholder { color:#b5763a; font-weight:600; }
   .linkbtn { border:0; background:none; color:var(--accent); font-size:13px; padding:2px 4px; }
   .add { margin-top:8px; width:100%; border:1px dashed #c9d2c6; background:none; border-radius:14px; padding:10px; color:var(--accent); font-weight:600; }
   .share { display:flex; gap:8px; flex-wrap:wrap; }
@@ -177,14 +176,14 @@ function editor(eventId) {
   }
 
   function rowHtml(r, i) {
-    const who = [['me', 'אני'], ['second', 'צלם שני'], ['both', 'שנינו']];
+    const travel = /^נסיעה/.test(r.what) && !r.where;                    // a drive: no place needed
+    const need = /צילומי (חתן|כלה)/.test(r.what) && !r.where;             // the places she fills in for each wedding
     return '<div class="row" data-i="' + i + '">' +
       '<div class="time"><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"></div>' +
       '<div><div class="what"><input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה"></div>' +
-      '<div class="where"><input data-k="where" value="' + esc(r.where) + '" placeholder="📍 איפה"></div>' +
+      (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה" rows="1">' + esc(r.note) + '</textarea></div></div>' +
-      '<div class="more"><span class="who">' + who.map(([k, t]) => '<button data-who="' + k + '"' + (r.who === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</span>' +
-      (r.note ? '' : '<button class="linkbtn" data-addnote>+ הערה</button>') +
+      '<div class="more">' + (r.note ? '' : '<button class="linkbtn" data-addnote>+ הערה</button>') +
       '<span class="acts"><button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
       '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>' +
       '<button class="ico" data-del title="מחיקה">✕</button></span></div></div>';
@@ -215,8 +214,6 @@ function editor(eventId) {
       } else if (b.hasAttribute('data-del')) {
         if ((r.what || r.note) && !confirm('למחוק את "' + (r.what || 'השורה') + '"?')) return;
         S.rows.splice(i, 1);
-      } else if (b.dataset.who) {
-        r.who = r.who === b.dataset.who ? '' : b.dataset.who;
       } else if (b.hasAttribute('data-addnote')) {
         const box = b.closest('.row').querySelector('.note'); box.hidden = false; b.remove(); box.querySelector('textarea').focus(); return;
       } else return;
@@ -239,7 +236,7 @@ function editor(eventId) {
     const textSecond = 'היי' + (sec ? ' ' + first(sec) : '') + ' 😊 הנה הלו"ז והפרטים לחתונה של ' + couple + ' ב' + niceDate(D.date) + ':\n' + D.links.second;
     const textCouple = 'היי ' + (first(f.bride) || '') + ' 💛 הנה הלו"ז שבנינו ליום שלכם. אם משהו לא מסתדר או משתנה, תכתבו לי:\n' + D.links.couple;
     const bride = phoneWa(f.phoneBride);
-    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות, אנשי קשר ומי מצלם מה. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
+    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות ואנשי קשר. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
       '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
       '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
       '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת הקישור של הצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת הקישור של הזוג</button> · ' +
@@ -257,7 +254,6 @@ function shared(token) {
   const app = $('app');
   document.body.classList.add('view');
   api('dayview', { t: token }).then(d => {
-    const who = { me: 'עפרה', second: 'צלם שני', both: 'שניהם' };
     let h = '<div class="hero"><div class="k">' + (d.forCouple ? 'הלו"ז שלנו ליום החתונה' : 'לו"ז ופרטים לצלם השני') + '</div>' +
       '<h1>' + esc(d.name) + '</h1><p class="sub">' + esc(niceDate(d.date)) + '</p></div>';
     const places = [d.prep ? ['התארגנות', d.prep] : null, d.venue ? ['האירוע', d.venue] : null].filter(Boolean);
@@ -268,7 +264,7 @@ function shared(token) {
     }
     h += '<section class="card"><div class="tl">' + (d.rows || []).map(r =>
       '<div class="row"><div class="t">' + esc(r.t) + '</div><div><div class="w">' + esc(r.what) +
-      (!d.forCouple && r.who ? '<span class="tag">' + who[r.who] + '</span>' : '') + '</div>' +
+'</div>' +
       (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
       '</div></section>';
     if (d.note) h += '<section class="card"><b>הערות</b><div class="n">' + esc(d.note) + '</div></section>';
