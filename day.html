@@ -102,12 +102,13 @@ function normTime(v) {
   return String(+m[1]).padStart(2, '0') + ':' + String(+m[2]).padStart(2, '0');
 }
 
-// her usual day: what happens, and how many minutes after the line before it (she fixes the times per wedding)
+// her usual day: what happens and how long it usually takes (minutes); the next line starts when this one ends.
+// Only a starting point: every time can be changed per wedding.
 const TEMPLATE = [
-  ['עפרה מגיעה לכלה', 0, 'prep'], ['צילומי התארגנות', 10, 'prep'], ['נסיעה לצילומים', 80], ['צילומי חתן', 30], ['צילומי כלה', 30],
-  ['נסיעה לאולם', 60], ['צילומי משפחת החתן', 30, 'venue'], ['צילומי משפחת הכלה', 15, 'venue'], ['קבלת פנים', 15, 'venue'],
-  ['כיסא כלה', 60, 'venue'], ['חופה', 15, 'venue'], ['צילומי זוגיות', 30], ['מנה ראשונה', 20, 'venue'], ['סבב ראשון', 30, 'venue'],
-  ['מנה שניה', 30, 'venue'], ['סבב שני', 30, 'venue']
+  ['עפרה מגיעה לכלה', 10, 'prep'], ['צילומי התארגנות', 90, 'prep'], ['נסיעה לצילומים', 30], ['צילומי חתן', 30], ['צילומי כלה', 60],
+  ['נסיעה לאולם', 30], ['צילומי משפחת החתן', 30, 'venue'], ['צילומי משפחת הכלה', 30, 'venue'], ['קבלת פנים', 60, 'venue'],
+  ['כיסא כלה', 15, 'venue'], ['חופה', 60, 'venue'], ['צילומי זוגיות', 20], ['מנה ראשונה', 40, 'venue'], ['סבב ריקודים ראשון', 60, 'venue'],
+  ['מנה שניה', 40, 'venue'], ['סבב ריקודים שני', 60, 'venue']
 ];
 
 if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
@@ -141,9 +142,9 @@ function editor(eventId) {
   function fromTemplate(start) {
     const f = D.form || {}, venue = f.venue || D.venue || '';
     let cur = mins(start);
-    S = { rows: TEMPLATE.map(([what, after, place]) => {
-      cur += after;
-      return { t: hhmm(cur), what: what, where: place === 'prep' ? (f.prep || '') : place === 'venue' ? venue : '', who: '', note: '' };
+    S = { rows: TEMPLATE.map(([what, dur, place]) => {
+      const t = cur; cur += dur;
+      return { t: hhmm(t), what: what, where: place === 'prep' ? (f.prep || '') : place === 'venue' ? venue : '', who: '', note: '' };
     }), note: '' };
     draw(); save();
   }
@@ -159,7 +160,7 @@ function editor(eventId) {
     let h = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav>' +
       '<h1>הלו"ז של ' + esc(couple) + '</h1><p class="sub">' + esc(niceDate(D.date)) + (place ? ' · ' + esc(place) : '') + '</p>';
     if (!S || !S.rows.length) {
-      h += '<section class="card"><b>בואי נבנה את הלו"ז</b><p class="muted" style="margin:4px 0 0">מתחילים מהיום הרגיל שלך, ואת מתקנת מה שצריך. השעות מחושבות לפי משך כל שלב.</p>' +
+      h += '<section class="card"><b>בואי נבנה את הלו"ז</b><p class="muted" style="margin:4px 0 0">מתחילים מהיום הרגיל שלך, ואת מתקנת מה שצריך. כשמשנים שעה של שורה, כל מה שאחריה זז איתה.</p>' +
         '<div class="start"><label>מתי את מגיעה לכלה? <input id="start" inputmode="numeric" maxlength="5" value="12:00" style="width:80px;direction:ltr"></label>' +
         '<button class="btn" id="mk">יצירת לו"ז מהתבנית</button><button class="btn ghost" id="empty">לו"ז ריק</button></div></section>';
       app.innerHTML = h;
@@ -198,8 +199,10 @@ function editor(eventId) {
     tl.addEventListener('change', ev => {                     // a new time: tidy it, save, and put the line in its place
       if (ev.target.dataset.k !== 't') return;
       const i = +ev.target.closest('.row').dataset.i;
-      const t = normTime(ev.target.value);
-      ev.target.value = t; S.rows[i].t = t; save();
+      const t = normTime(ev.target.value), was = mins(S.rows[i].t);
+      // the lines after it move with it, so the lengths of the steps stay as they were
+      if (was != null && mins(t) != null) S.rows.slice(i + 1).forEach(x => { if (mins(x.t) != null) x.t = hhmm(mins(x.t) + mins(t) - was); });
+      ev.target.value = t; S.rows[i].t = t; save(); draw();
       const before = S.rows.map(r => r.t).join();
       sortRows(); if (S.rows.map(r => r.t).join() !== before) draw();
     });
