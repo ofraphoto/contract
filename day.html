@@ -41,6 +41,10 @@
   .acts { display:flex; gap:2px; margin-inline-start:auto; }
   .ico { border:0; background:none; color:var(--soft); width:32px; height:32px; border-radius:10px; font-size:14px; }
   .ico:hover { background:#f1f1ec; }
+  .info .sec { display:block; margin-top:10px; }
+  .info .sec span { display:block; font-size:13px; font-weight:600; color:var(--accent); margin-bottom:2px; }
+  .info textarea { background:#f9f9f6; border-color:var(--line); resize:none; overflow:hidden; min-height:44px; }
+  .doc h3 { font-family:var(--serif); font-weight:500; font-size:15px; color:var(--accent); margin:14px 0 2px; }
   .row .where.need input { background:#fbf3e9; }
   .row .where.need input::placeholder { color:#b5763a; font-weight:600; }
   .linkbtn { border:0; background:none; color:var(--accent); font-size:13px; padding:2px 4px; }
@@ -110,6 +114,15 @@ const TEMPLATE = [
   ['מנה שניה', 40, 'venue'], ['סבב ריקודים שני', 60, 'venue']
 ];
 
+// what she writes down in the planning call; the second shooter sees it as one document
+const INFO = [
+  ['families', 'הרכבי המשפחות', 'מי בכל צד: הורים, אחים, סבים… ומה חשוב לצלם'],
+  ['bride', 'מה חשוב לכלה', ''],
+  ['parents', 'מה חשוב להורים', ''],
+  ['video', 'צלם הווידאו', 'שם וטלפון'],
+  ['address', 'כתובת מלאה', 'התארגנות, לוקיישן, אולם']
+];
+
 if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
 
 // ======================================================= the editor (hers)
@@ -144,7 +157,7 @@ function editor(eventId) {
     S = { rows: TEMPLATE.map(([what, dur, place]) => {
       const t = cur; cur += dur;
       return { t: hhmm(t), what: what, where: place === 'prep' ? (f.prep || '') : place === 'venue' ? venue : '', who: '', note: '' };
-    }), note: '' };
+    }), note: '', info: (S && S.info) || {} };
     draw(); save();
   }
 
@@ -158,13 +171,14 @@ function editor(eventId) {
     const place = [f.venue || D.venue, f.prep ? 'התארגנות: ' + f.prep : ''].filter(Boolean).join(' · ');
     let h = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav>' +
       '<h1>הלו"ז של ' + esc(couple) + '</h1><p class="sub">' + esc(niceDate(D.date)) + (place ? ' · ' + esc(place) : '') + '</p>';
+    h += infoHtml();
     if (!S || !S.rows.length) {
       h += '<section class="card"><b>בואי נבנה את הלו"ז</b><p class="muted" style="margin:4px 0 0">מתחילים מהיום הרגיל שלך, ואת מתקנת מה שצריך. כשמשנים שעה של שורה, כל מה שאחריה זז איתה.</p>' +
         '<div class="start"><label>מתי את מגיעה לכלה? <input id="start" inputmode="numeric" maxlength="5" value="12:00" style="width:80px;direction:ltr"></label>' +
         '<button class="btn" id="mk">יצירת לו"ז מהתבנית</button><button class="btn ghost" id="empty">לו"ז ריק</button></div></section>';
-      app.innerHTML = h;
+      app.innerHTML = h; wireInfo();
       $('mk').onclick = () => fromTemplate(normTime($('start').value) || '12:00');
-      $('empty').onclick = () => { S = { rows: [{ t: '', what: '', where: '', who: '', note: '' }], note: '' }; draw(); };
+      $('empty').onclick = () => { S = { rows: [{ t: '', what: '', where: '', who: '', note: '' }], note: '', info: (S && S.info) || {} }; draw(); };
       return;
     }
     h += '<section class="card"><div class="tl" id="tl">' + S.rows.map((r, i) => rowHtml(r, i)).join('') + '</div>' +
@@ -172,7 +186,24 @@ function editor(eventId) {
       '<section class="card"><b>הערות כלליות</b><textarea id="gnote" placeholder="רשימת צילומים חשובה, בקשות מיוחדות, חניה…" rows="3">' + esc(S.note || '') + '</textarea></section>' +
       '<section class="card" id="share"></section>';
     app.innerHTML = h;
-    wire(); drawShare();
+    wireInfo(); wire(); drawShare();
+  }
+
+  function infoHtml() {
+    const inf = (S && S.info) || {};
+    return '<section class="card info"><b>משיחת התכנון</b>' + INFO.map(([k, t, ph]) =>
+      '<label class="sec"><span>' + t + '</span><textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph) + '">' + esc(inf[k] || '') + '</textarea></label>').join('') + '</section>';
+  }
+  function wireInfo() {
+    document.querySelectorAll('textarea[data-info]').forEach(ta => {
+      const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+      grow();
+      ta.addEventListener('input', () => {
+        grow();
+        if (!S) S = { rows: [], note: '', info: {} };
+        S.info = S.info || {}; S.info[ta.dataset.info] = ta.value; save();
+      });
+    });
   }
 
   function rowHtml(r, i) {
@@ -236,11 +267,11 @@ function editor(eventId) {
     const textSecond = 'היי' + (sec ? ' ' + first(sec) : '') + ' 😊 הנה הלו"ז והפרטים לחתונה של ' + couple + ' ב' + niceDate(D.date) + ':\n' + D.links.second;
     const textCouple = 'היי ' + (first(f.bride) || '') + ' 💛 הנה הלו"ז שבנינו ליום שלכם. אם משהו לא מסתדר או משתנה, תכתבו לי:\n' + D.links.couple;
     const bride = phoneWa(f.phoneBride);
-    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות ואנשי קשר. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
+    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם את הפרטים משיחת התכנון, הערות ואנשי קשר. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
       '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
       '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
       '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת הקישור של הצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת הקישור של הזוג</button> · ' +
-      '<a class="linkbtn" target="_blank" href="' + esc(D.links.couple) + '">איך הזוג רואה את זה</a></p>';
+      '<a class="linkbtn" target="_blank" href="' + esc(D.links.couple) + '">איך הזוג רואה את זה</a> · <a class="linkbtn" target="_blank" href="' + esc(D.links.second) + '">איך הצלם השני רואה</a></p>';
     $('sh-second').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(textSecond), '_blank');
     $('sh-couple').onclick = () => window.open('https://wa.me/' + bride + '?text=' + encodeURIComponent(textCouple), '_blank');
     const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => pill('הקישור הועתק ✓'), () => prompt('להעתקה:', t));
@@ -267,6 +298,9 @@ function shared(token) {
 '</div>' +
       (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
       '</div></section>';
+    const inf = d.info || {}, filled = INFO.filter(([k]) => inf[k]);
+    if (filled.length) h += '<section class="card doc"><b>משיחת התכנון</b>' + filled.map(([k, t]) =>
+      '<h3>' + t + '</h3><div class="n">' + esc(inf[k]) + '</div>').join('') + '</section>';
     if (d.note) h += '<section class="card"><b>הערות</b><div class="n">' + esc(d.note) + '</div></section>';
     h += '<p class="foot">' + (d.forCouple ? 'השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור 💛' : '') + '<br>עפרה צלמת</p>';
     app.innerHTML = h;
