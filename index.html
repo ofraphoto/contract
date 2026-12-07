@@ -306,6 +306,11 @@ if (!CID) fail('הקישור לא תקין.');
 else api('view', { id: CID }).then(d => {
   DATA = d; document.title = 'חוזה צילום חתונה · ' + d.couple;
   render(); document.body.classList.remove('loading');
+  // names and e-mail they already gave in the booking form (they can still change them)
+  if (d.prefill && !d.signed) ['groom', 'bride', 'email'].forEach(k => {
+    const el = document.getElementById(k);
+    if (el && d.prefill[k] && !el.value) { el.value = d.prefill[k]; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
 }).catch(e => fail(e.message || String(e)));
 </script>
 </body>
