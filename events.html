@@ -147,7 +147,7 @@ const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m
 // ---- stages
 // manual stages she ticks herself (saved in Google with the time they were ticked)
 const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
-                paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נמסרה',
+                paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נשלחה',
                 albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
                 receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
@@ -298,8 +298,8 @@ function issues(e) {
     if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
   } else if (!isDelivered(e)) {
     const left = DELIVERY + n;
-    if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד למסירת הגלריה (' + (-left) + ' ימים)' });
-    else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים למסירת הגלריה' });
+    if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
+    else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
     if (!e.mac && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
     if (!m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
@@ -314,10 +314,10 @@ function badge(e) {
     if (n === 0) return '<span class="badge ok">היום! 📸</span>';
     return '<span class="badge' + (n <= 7 ? ' warn' : '') + '">' + rel(n) + '</span>';
   }
-  if (isDelivered(e)) return '<span class="badge ok">נמסרה ✓</span>';
+  if (isDelivered(e)) return '<span class="badge ok">גלריה נשלחה ✓</span>';
   const left = DELIVERY + n;
   const cls = left < 0 ? 'err' : left <= 14 ? 'warn' : '';
-  return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים למסירה') + '</span>';
+  return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים לשליחת הגלריה') + '</span>';
 }
 
 function card(e, mode) {

@@ -150,7 +150,7 @@ function summary(d) {
   });
   edit.forEach(e => {
     const left = D + n(e);
-    if (left <= 14) todo.push([left <= 7, nameOf(e), left < 0 ? 'באיחור במסירת הגלריה' : 'נשארו ' + left + ' ימים למסירה']);
+    if (left <= 14) todo.push([left <= 7, nameOf(e), left < 0 ? 'באיחור בשליחת הגלריה' : 'נשארו ' + left + ' ימים לשליחת הגלריה']);
     if (n(e) >= -30 && n(e) <= -3 && !e.manual.taste && !(e.taste && e.taste.views > 0)) todo.push([n(e) <= -7, nameOf(e), 'לשלוח טעימה']);
   });
   // one line per wedding, as on the events screen
