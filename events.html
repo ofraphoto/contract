@@ -62,6 +62,8 @@
   .busy { opacity:.5; pointer-events:none; }
   .contacts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px; }
   .contacts a { color:var(--accent); text-decoration:none; }
+  .daylink { color:var(--accent); text-decoration:none; font-weight:600; white-space:nowrap; }
+  .daylink:not(.has) { opacity:.75; font-weight:400; }
   .contacts .num { color:var(--soft); direction:ltr; unicode-bidi:isolate; }
   .linkbtn { font:inherit; font-size:12px; border:0; background:none; color:var(--accent); cursor:pointer; padding:0; text-decoration:underline dotted; }
   .rcpt { margin-top:6px; padding:8px 12px; background:#f6f1ea; border-radius:10px; font-size:13px; display:grid; gap:4px; }
@@ -326,7 +328,10 @@ function card(e, mode) {
   const info = [];
   if (f && f.venue) info.push(f.venue);
   if (f && f.prep) info.push('התארגנות: ' + f.prep);
-  if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
+  if (!e.past || e.hasDay) {                                   // the wedding-day schedule, next to the place
+    const day = '<a class="daylink' + (e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">🕐 ' + (e.hasDay ? 'לו"ז היום' : 'בניית לו"ז') + '</a>';
+    html += '<div class="notes">' + (info.length ? esc(info.join(' · ')) + ' · ' : '') + day + '</div>';
+  } else if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   if (f) {
     const ph = [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => phoneWa(x[1]));
@@ -349,8 +354,7 @@ function card(e, mode) {
     const pre = preSteps(e).filter(s => s.cls !== 'done' && ['paid', 'deposit', 'receiptDeposit', 'receiptFinal'].indexOf(s.key) >= 0);
     if (pre.length) html += '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>';
   } else {
-    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') +
-      '<a class="st' + (e.hasDay ? ' done' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">לו"ז היום</a></div>';
+    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
   }
   return html + '</article>';
 }
