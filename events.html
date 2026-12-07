@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="אירועים">
+<title>ניהול אירועים · עפרה צלמת</title>
+<base target="_top">
+<style>
+  :root { --paper:#fbf8f3; --card:#fff; --ink:#2a2522; --soft:#6f665e; --line:#e9e1d6; --accent:#a0785a;
+          --ok:#4f7a5f; --ok-soft:#e8f1eb; --warn:#b5763a; --warn-soft:#f8ede0; --err:#b4533f; --err-soft:#f8e6e1;
+          --serif:"Frank Ruhl Libre","David Libre","David","Times New Roman",serif; --sans:-apple-system,"Assistant","Segoe UI",Arial,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 var(--sans); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 60px; }
+  nav { display:flex; gap:6px; margin-bottom:18px; }
+  nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; font-size:14px; }
+  nav a.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  h1 { font-family:var(--serif); font-weight:500; font-size:28px; margin:0 0 2px; }
+  h2 { font-family:var(--serif); font-weight:500; font-size:21px; margin:26px 0 10px; display:flex; align-items:baseline; gap:8px; }
+  h2 .count { font-family:var(--sans); font-size:13px; color:var(--soft); }
+  .sub { color:var(--soft); margin:0 0 14px; font-size:14px; }
+  .muted { color:var(--soft); font-size:13px; }
+  [hidden] { display:none !important; }
+
+  .todo { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .todo h3 { margin:0 0 6px; font-size:15px; }
+  .todo ul { margin:0; padding:0; list-style:none; }
+  .todo li { padding:6px 0; border-top:1px solid var(--line); display:flex; gap:8px; align-items:baseline; cursor:pointer; }
+  .todo li:first-child { border-top:0; }
+  .todo li b { font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--warn); transform:translateY(-1px); }
+  .dot.err { background:var(--err); }
+  .allgood { color:var(--ok); font-weight:600; }
+
+  .ev { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px 12px; margin:10px 0; scroll-margin-top:12px; }
+  .ev.flash { outline:2px solid var(--accent); }
+  .ev .top { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+  .ev .name { font-size:18px; font-weight:650; }
+  .ev .when { color:var(--soft); font-size:13px; }
+  .badge { margin-inline-start:auto; font-size:13px; font-weight:600; padding:2px 10px; border-radius:99px; white-space:nowrap;
+           background:#f3eee7; color:var(--soft); }
+  .badge.ok { background:var(--ok-soft); color:var(--ok); }
+  .badge.warn { background:var(--warn-soft); color:var(--warn); }
+  .badge.err { background:var(--err-soft); color:var(--err); }
+  .notes { color:var(--soft); font-size:13px; margin-top:2px; }
+  .steps { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .st { display:inline-flex; align-items:center; gap:5px; font:inherit; font-size:13px; padding:5px 11px; border-radius:99px;
+        border:1px dashed #d8cfc3; background:#fff; color:var(--soft); text-decoration:none; line-height:1.3; }
+  .st::before { content:''; width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; flex:none; }
+  .st.done { border:1px solid transparent; background:var(--ok-soft); color:var(--ok); }
+  .st.done::before { background:currentColor; }
+  .st.now { border:1px solid var(--warn); color:var(--warn); background:var(--warn-soft); font-weight:600; }
+  .st.late { border:1px solid var(--err); color:var(--err); background:var(--err-soft); font-weight:600; }
+  button.st, a.st { cursor:pointer; }
+  button.st:hover, a.st:hover { filter:brightness(.97); }
+  .st.action { border:1px solid var(--accent); color:#fff; background:var(--accent); font-weight:600; }
+  .st.action::before { display:none; }
+  .st small { font-weight:400; opacity:.8; }
+  .busy { opacity:.5; pointer-events:none; }
+  .row-label { font-size:11px; color:var(--soft); margin:10px 0 -4px; letter-spacing:.02em; }
+
+  details.box { margin-top:22px; }
+  details.box summary { cursor:pointer; font-family:var(--serif); font-size:19px; }
+  .empty { color:var(--soft); padding:6px 2px; }
+  .foot { margin-top:30px; color:var(--soft); font-size:12px; text-align:center; }
+  .err-msg { color:var(--err); }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:9px 16px;
+           border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:.95; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="on" id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
+  <h1>ניהול אירועים</h1>
+  <p class="sub" id="sub">טוען את האירועים מהיומן...</p>
+
+  <section class="todo" id="todo" hidden></section>
+
+  <div id="upcoming-box" hidden><h2>חתונות קרובות <span class="count" id="upcoming-count"></span></h2><div id="upcoming"></div></div>
+  <div id="after-box" hidden><h2>אחרי החתונה <span class="count" id="after-count"></span></h2><div id="after"></div></div>
+  <details class="box" id="tent-box" hidden><summary>לא סגור עדיין (<span id="tent-count"></span>)</summary><div id="tent"></div></details>
+  <details class="box" id="orph-box" hidden><summary>חוזים בלי אירוע ביומן (<span id="orph-count"></span>)</summary>
+    <p class="muted">חוזים שלא מצאתי להם חתונה צבועה בוורוד ביומן באותו תאריך. כדאי לבדוק שהאירוע קיים ביומן ושהצבע שלו נכון.</p>
+    <div id="orph"></div></details>
+
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
+function api(action, body) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, body || {})) })
+    .then(r => { if (!r.ok) throw new Error('תקלת תקשורת (' + r.status + ')'); return r.json(); })
+    .then(j => { if (j.error) throw new Error(j.error); return j.result; });
+}
+const KEY = decodeURIComponent((location.hash || '').slice(1));
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const safeUrl = u => /^https:\/\//.test(String(u || '')) ? u : '#';
+$('nav-ct').href = 'admin.html#' + encodeURIComponent(KEY);
+
+// ---- dates
+let TODAY = '';
+const dayNum = iso => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5);
+const daysTo = iso => dayNum(iso) - dayNum(TODAY);                 // + future, - past
+const WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+function niceDate(iso) {
+  const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
+  return 'יום ' + WD[d.getUTCDay()] + ', ' + d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.' + String(d.getUTCFullYear()).slice(2);
+}
+function rel(n) {
+  if (n === 0) return 'היום';
+  if (n === 1) return 'מחר';
+  if (n === -1) return 'אתמול';
+  return n > 0 ? 'בעוד ' + n + ' ימים' : 'לפני ' + (-n) + ' ימים';
+}
+const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m < 2) return 'עכשיו'; if (m < 60) return 'לפני ' + m + ' דק׳';
+  const h = Math.round(m / 60); if (h < 24) return 'לפני ' + h + ' שע׳'; return 'לפני ' + Math.round(h / 24) + ' ימים'; };
+
+// ---- stages
+// manual stages she ticks herself (saved in Google with the time they were ticked)
+const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
+                culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נמסרה' };
+const CT = { created: 'חוזה נשלח', viewed: 'הזוג פתח את החוזה', signed: 'חוזה נחתם' };
+
+function preSteps(e) {
+  const n = daysTo(e.date), m = e.manual, out = [];
+  out.push({ cls: e.tentative ? 'now' : 'done', text: e.tentative ? 'לא סגור' : 'עסקה נסגרה' });
+  if (!e.contract && m.paper) {
+    out.push({ key: 'paper', cls: 'done', text: 'חוזה חתום (מחוץ למערכת)' });
+  } else if (!e.contract) {
+    out.push({ cls: 'action', text: 'יצירת חוזה', href: 'admin.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) });
+    out.push({ key: 'paper', cls: '', text: 'כבר יש חוזה חתום' });
+  } else {
+    const c = e.contract;
+    out.push({ cls: c.status === 'signed' ? 'done' : (n <= 30 ? 'late' : 'now'), text: CT[c.status],
+               href: c.status === 'signed' ? c.pdfUrl : 'admin.html#' + encodeURIComponent(KEY), newTab: c.status === 'signed' });
+  }
+  out.push({ key: 'deposit', cls: m.deposit ? 'done' : ((e.contract && e.contract.status === 'signed') || m.paper ? 'now' : '') });
+  if (e.secondName) out.push({ cls: 'done', text: 'צלם שני: ' + e.secondName });
+  else out.push({ key: 'second', cls: m.second ? 'done' : (n <= 14 ? 'now' : '') });
+  out.push({ key: 'call', cls: m.call ? 'done' : (n <= 7 ? 'late' : n <= 30 ? 'now' : '') });
+  return out;
+}
+
+// the Mac's automated steps, then hers
+function postSteps(e) {
+  const w = e.mac || {}, m = e.manual, out = [];
+  const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
+  const auto = [
+    ['copied', 'כרטיסים הועתקו'], ['imported', 'יובא ללייטרום'], ['mega', 'גיבוי MEGA'],
+    ['edited', w.imagen_sent && !w.edited && photos ? 'אימג׳ן ' + Math.floor(100 * edited / photos) + '%' : 'נערך באימג׳ן'],
+    ['culler', 'הועלה למסננת']
+  ];
+  let open = false;
+  auto.forEach(([k, t]) => {
+    const done = !!w[k];
+    out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
+    if (!done) open = true;
+  });
+  ['culled', 'editor', 'review', 'delivered'].forEach(k => {
+    const done = !!m[k];
+    out.push({ key: k, cls: done ? 'done' : (!open ? 'now' : '') });
+    if (!done) open = true;
+  });
+  return out;
+}
+
+function stepHtml(s, e) {
+  const text = esc(s.text || LABEL[s.key]);
+  const when = s.key && e.manual[s.key] ? ' <small>' + new Date(e.manual[s.key]).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + '</small>' : '';
+  if (s.key) return '<button class="st ' + s.cls + '" data-ev="' + esc(e.id) + '" data-k="' + s.key + '" title="לחיצה מסמנת / מבטלת">' + text + when + '</button>';
+  if (s.href) return '<a class="st ' + s.cls + '" href="' + esc(s.href === '#' ? '#' : (s.href.indexOf('admin.html') === 0 ? s.href : safeUrl(s.href))) + '"' +
+    (s.newTab ? ' target="_blank" rel="noopener"' : '') + '>' + text + '</a>';
+  return '<span class="st ' + s.cls + '">' + text + '</span>';
+}
+
+// ---- what needs her attention
+function issues(e) {
+  const n = daysTo(e.date), m = e.manual, out = [];
+  if (!e.past) {
+    if (e.tentative) return out;
+    if (!e.contract && !m.paper) { if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
+    else if (e.contract.status !== 'signed' && n <= 60) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'החוזה עוד לא נחתם' });
+    if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
+    if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
+    if (!e.secondName && !m.second && n <= 14) out.push({ lvl: n <= 3 ? 'err' : 'warn', t: 'צלם שני לא שובץ' });
+  } else if (!m.delivered) {
+    const left = DELIVERY + n;
+    if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד למסירת הגלריה (' + (-left) + ' ימים)' });
+    else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים למסירת הגלריה' });
+    if (!e.mac && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
+  }
+  return out;
+}
+
+function badge(e) {
+  const n = daysTo(e.date);
+  if (!e.past) {
+    if (n === 0) return '<span class="badge ok">היום! 📸</span>';
+    return '<span class="badge' + (n <= 7 ? ' warn' : '') + '">' + rel(n) + '</span>';
+  }
+  if (e.manual.delivered) return '<span class="badge ok">נמסרה ✓</span>';
+  const left = DELIVERY + n;
+  const cls = left < 0 ? 'err' : left <= 14 ? 'warn' : '';
+  return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים למסירה') + '</span>';
+}
+
+function card(e) {
+  const n = daysTo(e.date);
+  const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
+  let html = '<article class="ev" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(e.name) + '</span>' +
+    '<span class="when">' + niceDate(e.date) + (e.time && !e.past ? ' · ' + esc(e.time) : '') + (e.past ? ' · ' + rel(n) : '') + '</span>' + badge(e) + '</div>';
+  if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
+  if (e.past) {
+    html += '<div class="steps">' + postSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
+    const pre = preSteps(e).filter(s => s.cls !== 'done' && s.key !== 'call' && s.key !== 'second');
+    if (pre.length) html += '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>';
+  } else {
+    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
+  }
+  return html + '</article>';
+}
+
+// ---- render
+let DATA = null, DELIVERY = 60;
+function render() {
+  const ev = DATA.events;
+  const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  const after = ev.filter(e => e.past).sort((a, b) => (!!a.manual.delivered - !!b.manual.delivered) || a.date.localeCompare(b.date));
+  const tent = ev.filter(e => !e.past && e.tentative).sort((a, b) => a.date.localeCompare(b.date));
+
+  $('sub').textContent = upcoming.length + ' חתונות קרובות · ' + after.filter(e => !e.manual.delivered).length + ' בעריכה';
+  const fill = (id, list, msg) => {
+    $(id + '-box').hidden = !list.length && !msg;
+    $(id).innerHTML = list.length ? list.map(card).join('') : '<div class="empty">' + (msg || '') + '</div>';
+    if ($(id + '-count')) $(id + '-count').textContent = list.length ? '(' + list.length + ')' : '';
+  };
+  fill('upcoming', upcoming, 'אין חתונות סגורות ביומן קדימה.');
+  fill('after', after, 'אין חתונות מהחודשיים האחרונים.');
+  $('tent-box').hidden = !tent.length; $('tent-count').textContent = tent.length; $('tent').innerHTML = tent.map(card).join('');
+
+  const orph = DATA.orphanContracts || [];
+  $('orph-box').hidden = !orph.length; $('orph-count').textContent = orph.length;
+  $('orph').innerHTML = orph.map(c => '<div class="ev"><div class="top"><span class="name">' + esc(c.couple) + '</span>' +
+    '<span class="when">' + esc(CT[c.status]) + '</span></div></div>').join('');
+
+  // to-do list
+  const items = [];
+  [...upcoming, ...after].forEach(e => { const is = issues(e); if (is.length)
+    items.push({ e, lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });
+  items.sort((a, b) => (a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1));
+  $('todo').hidden = false;
+  $('todo').innerHTML = items.length
+    ? '<h3>דורש טיפול</h3><ul>' + items.map(i =>
+        '<li data-go="' + esc(i.e.id) + '"><span class="dot ' + (i.lvl === 'err' ? 'err' : '') + '"></span><span><b>' + esc(i.e.name) + '</b> · ' + esc(i.t) + '</span></li>').join('') + '</ul>'
+    : '<span class="allgood">הכול מסודר ✓</span> <span class="muted">אין משהו שמחכה לך כרגע.</span>';
+
+  $('foot').textContent = DATA.macUpdated
+    ? 'מצב העריכה מהמחשב עודכן ' + ago(DATA.macUpdated) + (Date.now() / 1000 - DATA.macUpdated > 86400 ? ' · כדאי לבדוק שהמחשב דלוק והאוטומציה רצה' : '')
+    : 'עוד לא התקבל מצב עריכה מהמחשב.';
+}
+
+document.addEventListener('click', ev => {
+  const go = ev.target.closest('[data-go]');
+  if (go) {
+    const el = $('ev-' + go.dataset.go);
+    if (el) { if (el.closest('details')) el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+    return;
+  }
+  const b = ev.target.closest('button[data-k]');
+  if (!b) return;
+  const e = DATA.events.find(x => x.id === b.dataset.ev), k = b.dataset.k;
+  const on = !e.manual[k];
+  if (!on && !confirm('לבטל את הסימון "' + LABEL[k] + '" אצל ' + e.name + '?')) return;
+  const before = e.manual[k];
+  e.manual[k] = on ? new Date().toISOString() : '';
+  render();
+  api('mark', { key: KEY, eventId: e.id, field: k, value: on ? '1' : '' })
+    .then(() => toast(on ? 'סומן: ' + LABEL[k] : 'הסימון בוטל'))
+    .catch(err => { e.manual[k] = before; render(); alert('לא נשמר: ' + (err.message || err)); });
+});
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
+
+function load() {
+  return api('events', { key: KEY }).then(d => {
+    DATA = d; TODAY = d.today; DELIVERY = d.deliveryDays || 60; render();
+  });
+}
+load().catch(e => {
+  document.querySelector('.wrap').innerHTML = '<nav><a class="on">ניהול אירועים</a><a href="admin.html#' + esc(encodeURIComponent(KEY)) + '">חוזים</a></nav>' +
+    '<section class="ev"><h2>לא הצלחתי לטעון</h2><p class="muted err-msg">' + esc(e.message || e) + '</p>' +
+    '<p class="muted">יש לפתוח את המסך דרך קיצור הדרך, או דרך הלשונית "ניהול אירועים" במסך החוזים.</p></section>';
+});
+setInterval(() => { if (!document.hidden) load().catch(() => {}); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA) load().catch(() => {}); });
+</script>
+</body>
+</html>

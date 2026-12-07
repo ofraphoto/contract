@@ -50,15 +50,21 @@
   .st.signed { color:var(--ok); } .st.viewed { color:var(--warn); } .st.created { color:var(--soft); }
   .err { color:var(--err); font-size:14px; margin-top:8px; }
   .muted { color:var(--soft); font-size:13px; }
+  nav { display:flex; gap:6px; margin-bottom:18px; }
+  nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; font-size:14px; }
+  nav a.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .from-ev { background:#f6ede4; border-radius:10px; padding:8px 12px; font-size:14px; margin-bottom:12px; }
   @media (max-width:640px) { .grid { grid-template-columns:1fr 1fr; } .grid .wide { grid-column: span 2; } .hide-m { display:none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav><a id="nav-ev">ניהול אירועים</a><a class="on">חוזים</a></nav>
   <h1>יצירת חוזה חדש</h1>
   <p class="sub">ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
 
   <section class="card">
+    <div class="from-ev" id="fromEv" hidden></div>
     <div class="grid">
       <label class="wide">שם הזוג (כפי שיופיע בחוזה)<input id="couple" placeholder="למשל: נטע וגל"></label>
       <label>תאריך האירוע<input id="date" type="date"></label>
@@ -100,6 +106,7 @@
       <button class="wa" id="r-wa" type="button">שליחה בוואטסאפ</button>
       <a class="ghost" id="r-open" target="_blank" style="text-decoration:none;padding:9px 14px">צפייה בחוזה</a>
       <button class="ghost" id="r-new" type="button">חוזה חדש</button>
+      <a class="ghost" id="r-ev" style="text-decoration:none;padding:9px 14px">לניהול אירועים</a>
     </div>
   </section>
 
@@ -121,6 +128,9 @@ function api(action, body) {
 const KEY = decodeURIComponent((location.hash || '').slice(1));
 let D = null;
 const $ = id => document.getElementById(id);
+$('nav-ev').href = $('r-ev').href = 'events.html#' + encodeURIComponent(KEY);
+// opened from the events screen ("יצירת חוזה" on a wedding): the contract is linked to that calendar event
+let EVENT_ID = new URLSearchParams(location.search).get('event') || '';
 const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const num = v => String(v || '').replace(/[^\d]/g, '');
 const money = v => { const n = num(v); return n ? Number(n).toLocaleString('en-US') : ''; };
@@ -182,7 +192,7 @@ $('create').onclick = () => {
   const miss = [['couple', 'שם הזוג'], ['date', 'תאריך'], ['prep', 'מיקום התארגנות'], ['venue', 'מיקום האירוע'], ['total', 'סה"כ']]
     .filter(([k]) => !v[k]).map(([, n]) => n);
   if (miss.length) { $('err').textContent = 'חסר: ' + miss.join(', '); return; }
-  const payload = Object.assign({}, v, { clauses: edited() ? current() : null });
+  const payload = Object.assign({}, v, { clauses: edited() ? current() : null, eventId: EVENT_ID || null });
   $('create').disabled = true; $('create').textContent = 'יוצר...';
   api('create', { key: KEY, d: payload }).then(r => {
     $('create').disabled = false; $('create').textContent = 'יצירת חוזה וקישור לזוג';
@@ -207,7 +217,26 @@ function showResult(couple, url) {
   $('r-wa').onclick = () => openWa(couple, url);
   $('result').classList.add('show'); $('result').scrollIntoView({ behavior: 'smooth' });
 }
-$('r-new').onclick = () => { resetForm(); $('result').classList.remove('show'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('r-new').onclick = () => { resetForm(); clearEvent(); $('result').classList.remove('show'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+// ---- prefill from a calendar event
+function clearEvent() {
+  EVENT_ID = ''; $('fromEv').hidden = true;
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+function loadEvent() {
+  if (!EVENT_ID) return;
+  api('event', { key: KEY, eventId: EVENT_ID }).then(ev => {
+    $('couple').value = ev.name; $('date').value = ev.date; if (ev.venue) $('venue').value = ev.venue;
+    $('fromEv').hidden = false;
+    $('fromEv').innerHTML = 'חוזה לחתונה מהיומן: <b></b>' + (ev.notes.length ? '<div class="muted"></div>' : '') +
+      ' <button class="ghost" type="button" id="evClear" style="margin-inline-start:6px">חוזה בלי קשר לאירוע</button>';
+    $('fromEv').querySelector('b').textContent = ev.name + ' · ' + ev.date.split('-').reverse().join('.');
+    if (ev.notes.length) $('fromEv').querySelector('.muted').textContent = 'מהיומן: ' + ev.notes.join(' · ');
+    $('evClear').onclick = () => { clearEvent(); resetForm(); };
+    if (!edited()) loadClauses(null);
+  }).catch(e => { $('err').textContent = 'לא הצלחתי לטעון את האירוע מהיומן: ' + (e.message || e); EVENT_ID = ''; });
+}
 
 // ---- list
 const fmt = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); };
@@ -240,7 +269,7 @@ function renderList() {
 }
 
 api('defaults', { key: KEY }).then(d => {
-  D = d; resetForm(); loadList(); setInterval(loadList, 60000);
+  D = d; resetForm(); loadEvent(); loadList(); setInterval(loadList, 60000);
 }).catch(e => {
   document.querySelector('.wrap').innerHTML = '<section class="card"><h2>אין גישה</h2><p class="muted">' +
     esc(e.message || e) + '. יש לפתוח את המסך דרך קיצור הדרך "מסך חוזים".</p></section>';
