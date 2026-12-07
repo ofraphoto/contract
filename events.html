@@ -62,7 +62,8 @@
   .busy { opacity:.5; pointer-events:none; }
   .contacts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px; }
   .contacts a { color:var(--accent); text-decoration:none; }
-  .contacts a[href^="tel"] { color:var(--soft); direction:ltr; }
+  .contacts .num { color:var(--soft); direction:ltr; unicode-bidi:isolate; }
+  .contacts .swap { font:inherit; font-size:12px; border:0; background:none; color:var(--soft); cursor:pointer; padding:0; text-decoration:underline dotted; }
   .msgrow { margin-top:10px; }
   .msg { font:inherit; font-size:14px; font-weight:600; border:0; border-radius:10px; padding:8px 14px; background:#25d366; color:#fff; cursor:pointer; }
   .msg.sent { background:#e8f1eb; color:var(--ok); }
@@ -136,7 +137,16 @@ const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m
 // manual stages she ticks herself (saved in Google with the time they were ticked)
 const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
                 paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נמסרה',
-                albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר' };
+                albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה' };
+// the gallery counts as delivered when ticked, or when its wfolio gallery already has views
+const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
+// the couple's names from the booking form (the calendar title is often short, e.g. "מוריה")
+function displayName(e) {
+  const f = e.form;
+  return f && f.bride && f.groom ? f.bride.split(/\s+/)[0] + ' ו' + f.groom.split(/\s+/)[0] : e.name;
+}
+const isDelivered = e => !!(e.manual.delivered || (e.gallery && e.gallery.views > 0));
+const dm = iso => { const d = new Date(iso); return d.getDate() + '.' + (d.getMonth() + 1); };
 
 // ---- WhatsApp: ready messages to the couple (she presses send in WhatsApp herself)
 const num = v => Number(String(v || '').replace(/[^\d]/g, '')) || 0;
@@ -203,7 +213,12 @@ function preSteps(e) {
 
 // the Mac's automated steps, then hers
 function postSteps(e) {
-  const w = e.mac || {}, m = e.manual, out = [];
+  const w = e.mac || {}, m = e.manual, out = [], n = daysTo(e.date), g = e.gallery, t = e.taste;
+  // the "טעימה": a few dozen photos in the days after the wedding (runs alongside the editing)
+  if (t && t.views > 0) out.push({ cls: 'done', text: 'טעימה נשלחה ' + t.created.split('-').reverse().slice(0, 2).join('.'), href: t.url, newTab: true });
+  else if (m.taste) out.push({ key: 'taste', cls: 'done' });
+  else if (t) out.push({ cls: 'now', text: 'טעימה עלתה, עוד לא נצפתה', href: t.url, newTab: true });
+  else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
     ['copied', 'כרטיסים הועתקו'], ['imported', 'יובא ללייטרום'], ['mega', 'גיבוי MEGA'],
@@ -211,18 +226,24 @@ function postSteps(e) {
     ['culler', 'הועלה למסננת']
   ];
   let open = false;
+  // weddings from before the Mac automation (no status from it) skip its steps
+  if (!e.mac && (g || e.date < AUTO_START)) auto.length = 0;
   auto.forEach(([k, t]) => {
     const done = !!w[k];
     out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
     if (!done) open = true;
   });
-  ['culled', 'editor', 'review', 'delivered'].forEach(k => {
+  ['culled', 'editor', 'review'].forEach(k => {
+    if (g && !m[k]) { out.push({ cls: 'done', text: LABEL[k], auto: true }); return; }   // the gallery is already up
     const done = !!m[k];
     out.push({ key: k, cls: done ? 'done' : (!open ? 'now' : '') });
     if (!done) open = true;
   });
+  if (g) out.push({ cls: 'done', text: 'גלריה עלתה ל-wfolio ' + g.created.split('-').reverse().slice(0, 2).join('.'), href: g.url, newTab: true });
+  if (g && g.views > 0) out.push({ cls: 'done', text: 'נשלחה לזוג · ' + g.views + ' צפיות', href: g.url, newTab: true });
+  else out.push({ key: 'delivered', cls: m.delivered ? 'done' : (!open || g ? 'now' : ''), text: g && !m.delivered ? 'נשלחה לזוג? (עוד אין צפיות)' : '' });
   // the album, once the gallery was delivered
-  if (m.delivered) {
+  if (isDelivered(e)) {
     out.push({ key: 'albumStart', cls: m.albumStart || e.liel || m.albumOrdered ? 'done' : '' });
     if (e.liel) out.push({ cls: 'done', text: 'אלבום הוזמן מליאל #' + e.liel.no, auto: true });
     else out.push({ key: 'albumOrdered', cls: m.albumOrdered ? 'done' : (m.albumStart ? 'now' : '') });
@@ -247,21 +268,24 @@ function issues(e) {
     out.push({ lvl: 'err', t: 'בטופס התאריך הוא ' + e.form.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
   if (e.contract && e.contract.date && e.contract.date !== e.date)
     out.push({ lvl: 'err', t: 'בחוזה התאריך הוא ' + e.contract.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
+  if (e.past && n >= -30 && n <= -3 && !m.taste && !(e.taste && e.taste.views > 0))
+    out.push({ lvl: n <= -7 ? 'err' : 'warn', t: e.taste ? 'הטעימה עלתה, עוד לא נצפתה' : 'לשלוח טעימה' });
   if (!e.past) {
     if (e.tentative) return out;
     if (e.form && !e.contract && !m.paper) out.push({ lvl: 'warn', t: 'מילאו את הטופס, אפשר להשלים מחיר ולשלוח חוזה' });
     if (!m.paid && n <= 1) out.push({ lvl: 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
     if (!e.contract && !m.paper) { if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
-    else if (e.contract.status !== 'signed' && n <= 60) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'החוזה עוד לא נחתם' });
+    else if (e.contract && e.contract.status !== 'signed' && n <= 60) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'החוזה עוד לא נחתם' });
     if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
     if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
     if (!e.secondName && !m.second && n <= 14) out.push({ lvl: n <= 3 ? 'err' : 'warn', t: 'צלם שני לא שובץ' });
-  } else if (!m.delivered) {
+  } else if (!isDelivered(e)) {
     const left = DELIVERY + n;
     if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד למסירת הגלריה (' + (-left) + ' ימים)' });
     else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים למסירת הגלריה' });
     if (!e.mac && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
     if (!m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
+    if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
   }
   return out;
 }
@@ -272,7 +296,7 @@ function badge(e) {
     if (n === 0) return '<span class="badge ok">היום! 📸</span>';
     return '<span class="badge' + (n <= 7 ? ' warn' : '') + '">' + rel(n) + '</span>';
   }
-  if (e.manual.delivered) return '<span class="badge ok">נמסרה ✓</span>';
+  if (isDelivered(e)) return '<span class="badge ok">נמסרה ✓</span>';
   const left = DELIVERY + n;
   const cls = left < 0 ? 'err' : left <= 14 ? 'warn' : '';
   return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים למסירה') + '</span>';
@@ -281,7 +305,9 @@ function badge(e) {
 function card(e, mode) {
   const n = daysTo(e.date);
   const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
-  let html = '<article class="ev" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(e.name) + '</span>' +
+  const dn = displayName(e);
+  let html = '<article class="ev" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' +
+    (dn !== e.name ? '<span class="when">ביומן: ' + esc(e.title || e.name) + '</span>' : '') +
     '<span class="when">' + niceDate(e.date) + (e.time && !e.past ? ' · ' + esc(e.time) : '') + (e.past ? ' · ' + rel(n) : '') + '</span>' + badge(e) + '</div>';
   const f = e.form;
   const info = [];
@@ -292,21 +318,19 @@ function card(e, mode) {
   if (f) {
     const ph = [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => phoneWa(x[1]));
     if (ph.length) html += '<div class="contacts">' + ph.map(([n, p]) =>
-      '<a href="https://wa.me/' + phoneWa(p) + '" target="_blank" rel="noopener">💬 ' + esc(n.split(/\s+/)[0]) + '</a>' +
-      '<a href="tel:' + esc(String(p).replace(/[^\d+]/g, '')) + '">' + esc(p) + '</a>').join('') + '</div>';
+      '<a href="https://wa.me/' + phoneWa(p) + '" target="_blank" rel="noopener">💬 ' + esc(n.split(/\s+/)[0]) + ' <span class="num">' + esc(p) + '</span></a>').join('') +
+      '<button class="swap" data-ev="' + esc(e.id) + '" data-k="swap" title="הזוג מילא את פרטי החתן והכלה הפוך בטופס">⇄ החלפת חתן וכלה</button></div>';
   }
   const mk = msgNow(e);
   if (mk) {
-    const sent = e.manual['msg_' + mk];
-    html += '<div class="msgrow"><button class="msg' + (sent ? ' sent' : '') + '" data-msg="' + mk + '" data-ev="' + esc(e.id) + '">💬 ' + MSG[mk].label +
-      (sent ? ' <small>· נשלחה ' + new Date(sent).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + '</small>' : '') + '</button></div>';
+    html += '<div class="msgrow"><button class="msg" data-msg="' + mk + '" data-ev="' + esc(e.id) + '">💬 ' + MSG[mk].label + '</button></div>';
   }
   if (mode === 'album') {
     const keys = ['albumStart', 'albumOrdered', 'albumDone'];
     html += '<div class="steps">' + postSteps(e).filter(s => keys.indexOf(s.key) >= 0 || (s.auto && /ליאל/.test(s.text))).map(s => stepHtml(s, e)).join('') + '</div>';
   } else if (e.past) {
     html += '<div class="steps">' + postSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
-    const pre = preSteps(e).filter(s => s.cls !== 'done' && s.key !== 'call' && s.key !== 'second');
+    const pre = preSteps(e).filter(s => s.cls !== 'done' && (s.key === 'paid' || s.key === 'deposit'));
     if (pre.length) html += '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>';
   } else {
     html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
@@ -319,10 +343,10 @@ let DATA = null, DELIVERY = 60;
 function render() {
   const ev = DATA.events;
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-  const albumOpen = e => e.manual.delivered && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel);
-  const after = ev.filter(e => e.past && !e.manual.delivered).sort((a, b) => a.date.localeCompare(b.date));
+  const albumOpen = e => isDelivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel);
+  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => a.date.localeCompare(b.date));
   const albums = ev.filter(e => e.past && albumOpen(e)).sort((a, b) => a.date.localeCompare(b.date));
-  const done = ev.filter(e => e.past && e.manual.delivered && !albumOpen(e)).sort((a, b) => b.date.localeCompare(a.date));
+  const done = ev.filter(e => e.past && isDelivered(e) && !albumOpen(e)).sort((a, b) => b.date.localeCompare(a.date));
   const tent = ev.filter(e => !e.past && e.tentative).sort((a, b) => a.date.localeCompare(b.date));
 
   $('sub').textContent = upcoming.length + ' חתונות קרובות · ' + after.length + ' בעריכה · ' + (albums.length + (DATA.lielOrphans || []).length) + ' אלבומים';
@@ -357,12 +381,12 @@ function render() {
   $('todo').hidden = false;
   $('todo').innerHTML = items.length
     ? '<h3>דורש טיפול</h3><ul>' + items.map(i =>
-        '<li data-go="' + esc(i.e.id) + '"><span class="dot ' + (i.lvl === 'err' ? 'err' : '') + '"></span><span><b>' + esc(i.e.name) + '</b> · ' + esc(i.t) + '</span></li>').join('') + '</ul>'
+        '<li data-go="' + esc(i.e.id) + '"><span class="dot ' + (i.lvl === 'err' ? 'err' : '') + '"></span><span><b>' + esc(displayName(i.e)) + '</b> · ' + esc(i.t) + '</span></li>').join('') + '</ul>'
     : '<span class="allgood">הכול מסודר ✓</span> <span class="muted">אין משהו שמחכה לך כרגע.</span>';
 
-  $('foot').textContent = DATA.macUpdated
+  $('foot').textContent = (DATA.wfUpdated ? 'גלריות wfolio עודכנו ' + ago(DATA.wfUpdated) + ' · ' : '') + (DATA.macUpdated
     ? 'מצב העריכה מהמחשב עודכן ' + ago(DATA.macUpdated) + (Date.now() / 1000 - DATA.macUpdated > 86400 ? ' · כדאי לבדוק שהמחשב דלוק והאוטומציה רצה' : '')
-    : 'עוד לא התקבל מצב עריכה מהמחשב.';
+    : 'עוד לא התקבל מצב עריכה מהמחשב.');
 }
 
 document.addEventListener('click', ev => {
@@ -377,10 +401,6 @@ document.addEventListener('click', ev => {
     const e = DATA.events.find(x => x.id === mb.dataset.ev), k = mb.dataset.msg;
     const phone = e.form ? phoneWa(e.form.phoneBride) || phoneWa(e.form.phoneGroom) : '';
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(MSG[k].text(e)), '_blank');
-    if (!e.manual['msg_' + k]) {
-      e.manual['msg_' + k] = new Date().toISOString(); render();
-      api('mark', { key: KEY, eventId: e.id, field: 'msg_' + k, value: '1' }).catch(() => {});
-    }
     return;
   }
   const b = ev.target.closest('button[data-k]');
@@ -394,19 +414,32 @@ document.addEventListener('click', ev => {
   }
   const e = DATA.events.find(x => x.id === b.dataset.ev), k = b.dataset.k;
   const on = !e.manual[k];
-  if (!on && !confirm('לבטל את הסימון "' + LABEL[k] + '" אצל ' + e.name + '?')) return;
+  if (k === 'swap') {                                  // swap the bride's and groom's details from the form
+    b.textContent = 'מחליף...';
+    api('mark', { key: KEY, eventId: e.id, field: 'swap', value: e.manual.swap ? '' : '1' })
+      .then(load).then(() => toast('הוחלפו פרטי החתן והכלה')).catch(err => alert('לא נשמר: ' + (err.message || err)));
+    return;
+  }
+  if (!on && !confirm('לבטל את הסימון "' + LABEL[k] + '" אצל ' + displayName(e) + '?')) return;
   const before = e.manual[k];
   e.manual[k] = on ? new Date().toISOString() : '';
+  PENDING[e.id + '|' + k] = { v: e.manual[k], t: Date.now() };
   render();
   api('mark', { key: KEY, eventId: e.id, field: k, value: on ? '1' : '' })
     .then(() => toast(on ? 'סומן: ' + LABEL[k] : 'הסימון בוטל'))
-    .catch(err => { e.manual[k] = before; render(); alert('לא נשמר: ' + (err.message || err)); });
+    .catch(err => { delete PENDING[e.id + '|' + k]; e.manual[k] = before; render(); alert('לא נשמר: ' + (err.message || err)); });
 });
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
 
+const PENDING = {};                                 // selections made in the last 2 minutes win over a reload
 function load() {
   return api('events', { key: KEY }).then(d => {
+    Object.keys(PENDING).forEach(pk => {
+      const [id, k] = [pk.slice(0, pk.lastIndexOf('|')), pk.slice(pk.lastIndexOf('|') + 1)], p = PENDING[pk];
+      if (Date.now() - p.t > 120000) { delete PENDING[pk]; return; }
+      const ev = d.events.find(x => x.id === id); if (ev) ev.manual[k] = p.v;
+    });
     DATA = d; TODAY = d.today; DELIVERY = d.deliveryDays || 60; render();
   });
 }
