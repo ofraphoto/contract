@@ -114,7 +114,7 @@ const TEMPLATE = [
   ['מנה שניה', 40, 'venue'], ['סבב ריקודים שני', 60, 'venue']
 ];
 
-// what she writes down in the planning call; the second shooter sees it as one document
+// what she writes down in the planning call: hers only, not on the shared pages
 const INFO = [
   ['families', 'הרכבי המשפחות', 'מי בכל צד: הורים, אחים, סבים… ומה חשוב לצלם'],
   ['bride', 'מה חשוב לכלה', ''],
@@ -191,7 +191,7 @@ function editor(eventId) {
 
   function infoHtml() {
     const inf = (S && S.info) || {};
-    return '<section class="card info"><b>משיחת התכנון</b>' + INFO.map(([k, t, ph]) =>
+    return '<section class="card info"><b>משיחת התכנון</b><span class="muted"> · רק אצלך</span>' + INFO.map(([k, t, ph]) =>
       '<label class="sec"><span>' + t + '</span><textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph) + '">' + esc(inf[k] || '') + '</textarea></label>').join('') + '</section>';
   }
   function wireInfo() {
@@ -267,7 +267,7 @@ function editor(eventId) {
     const textSecond = 'היי' + (sec ? ' ' + first(sec) : '') + ' 😊 הנה הלו"ז והפרטים לחתונה של ' + couple + ' ב' + niceDate(D.date) + ':\n' + D.links.second;
     const textCouple = 'היי ' + (first(f.bride) || '') + ' 💛 הנה הלו"ז שבנינו ליום שלכם. אם משהו לא מסתדר או משתנה, תכתבו לי:\n' + D.links.couple;
     const bride = phoneWa(f.phoneBride);
-    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם את הפרטים משיחת התכנון, הערות ואנשי קשר. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
+    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות ואנשי קשר. הפרטים משיחת התכנון נשארים רק אצלך. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
       '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
       '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
       '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת הקישור של הצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת הקישור של הזוג</button> · ' +
@@ -298,9 +298,6 @@ function shared(token) {
 '</div>' +
       (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
       '</div></section>';
-    const inf = d.info || {}, filled = INFO.filter(([k]) => inf[k]);
-    if (filled.length) h += '<section class="card doc"><b>משיחת התכנון</b>' + filled.map(([k, t]) =>
-      '<h3>' + t + '</h3><div class="n">' + esc(inf[k]) + '</div>').join('') + '</section>';
     if (d.note) h += '<section class="card"><b>הערות</b><div class="n">' + esc(d.note) + '</div></section>';
     h += '<p class="foot">' + (d.forCouple ? 'השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור 💛' : '') + '<br>עפרה צלמת</p>';
     app.innerHTML = h;
