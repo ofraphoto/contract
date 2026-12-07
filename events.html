@@ -349,7 +349,8 @@ function card(e, mode) {
     const pre = preSteps(e).filter(s => s.cls !== 'done' && ['paid', 'deposit', 'receiptDeposit', 'receiptFinal'].indexOf(s.key) >= 0);
     if (pre.length) html += '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>';
   } else {
-    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
+    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') +
+      '<a class="st' + (e.hasDay ? ' done' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">לו"ז היום</a></div>';
   }
   return html + '</article>';
 }

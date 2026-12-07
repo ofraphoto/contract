@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לו"ז יום החתונה · עפרה צלמת</title>
+<base target="_top">
+<style>
+  :root { --paper:#f4f3ef; --card:#fff; --ink:#2f3a33; --soft:#7c857e; --line:#e3e6e0; --accent:#5f7a65; --accent-soft:#e6ede5; --err:#c0614d;
+          --serif:"Rubik",-apple-system,"Segoe UI",Arial,sans-serif; --sans:"Assistant",-apple-system,"Segoe UI",Arial,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--sans); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 80px; }
+  nav { display:flex; gap:6px; margin-bottom:18px; }
+  nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; font-size:14px; }
+  h1 { font-family:var(--serif); font-weight:500; font-size:30px; margin:0; }
+  .sub { color:var(--soft); margin:2px 0 16px; }
+  .card { background:var(--card); border-radius:22px; padding:16px 18px; margin:12px 0; box-shadow:0 4px 18px rgba(40,60,45,.06); }
+  [hidden] { display:none !important; }
+  .muted { color:var(--soft); font-size:13px; }
+  button { font:inherit; cursor:pointer; }
+  .btn { border:0; border-radius:14px; background:var(--accent); color:#fff; font-weight:600; padding:11px 18px; }
+  .btn.ghost { background:var(--accent-soft); color:var(--accent); }
+  .btn.wa { background:#25d366; }
+  .start { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  input, textarea { font:inherit; color:var(--ink); border:1px solid transparent; background:transparent; border-radius:10px; padding:5px 8px; width:100%; }
+  input:hover, textarea:hover { background:#f7f7f4; }
+  input:focus, textarea:focus { outline:0; border-color:var(--accent); background:#fff; }
+  .start input { border-color:var(--line); background:#fff; }
+
+  /* the timeline */
+  .tl { position:relative; margin-top:6px; }
+  .row { display:grid; grid-template-columns: 62px 1fr; gap:2px 8px; padding:10px 0; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:0; }
+  .row .time input { font-family:var(--serif); font-weight:500; font-size:17px; padding:4px 2px; direction:ltr; text-align:right; }
+  .row .what input { font-weight:600; font-size:16px; }
+  .row .where input, .row .note textarea { font-size:14px; color:var(--soft); }
+  .row .note textarea { min-height:36px; resize:vertical; }
+  .row .more { grid-column: 2; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .acts { display:flex; gap:2px; margin-inline-start:auto; }
+  .ico { border:0; background:none; color:var(--soft); width:32px; height:32px; border-radius:10px; font-size:14px; }
+  .ico:hover { background:#f1f1ec; }
+  .who { display:inline-flex; background:#f3f3ef; border-radius:99px; padding:2px; }
+  .who button { border:0; background:none; font-size:12px; padding:3px 10px; border-radius:99px; color:var(--soft); }
+  .who button.on { background:var(--accent); color:#fff; }
+  .linkbtn { border:0; background:none; color:var(--accent); font-size:13px; padding:2px 4px; }
+  .add { margin-top:8px; width:100%; border:1px dashed #c9d2c6; background:none; border-radius:14px; padding:10px; color:var(--accent); font-weight:600; }
+  .share { display:flex; gap:8px; flex-wrap:wrap; }
+  .share .btn { flex:1 1 200px; }
+  .save { position:fixed; top:12px; left:12px; background:#fff; color:var(--soft); font-size:12px; padding:5px 12px; border-radius:99px;
+          box-shadow:0 4px 18px rgba(40,60,45,.08); }
+  .save.err { color:var(--err); }
+
+  /* the shared (read-only) page */
+  .view .row { grid-template-columns: 64px 1fr; }
+  .view .t { font-family:var(--serif); font-weight:500; font-size:17px; direction:ltr; text-align:right; }
+  .view .w { font-weight:600; }
+  .view .p { color:var(--soft); font-size:14px; }
+  .view .n { font-size:14px; margin-top:2px; white-space:pre-wrap; }
+  .tag { display:inline-block; font-size:12px; padding:1px 9px; border-radius:99px; background:var(--accent-soft); color:var(--accent); margin-inline-start:6px; font-weight:600; }
+  .hero { text-align:center; padding:22px 0 8px; }
+  .hero .k { color:var(--accent); font-size:13px; letter-spacing:1px; font-weight:600; }
+  .hero h1 { font-size:34px; }
+  .contacts a { color:var(--accent); text-decoration:none; margin-inline-end:14px; }
+  .foot { text-align:center; color:var(--soft); font-size:12px; margin-top:26px; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="theme.css?v=2">
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">טוען…</p></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
+function api(action, body) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, body || {})) })
+    .then(r => { if (!r.ok) throw new Error('תקלת תקשורת (' + r.status + ')'); return r.json(); })
+    .then(j => { if (j.error) throw new Error(j.error); return j.result; });
+}
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const P = new URLSearchParams(location.search);
+const KEY = decodeURIComponent((location.hash || '').slice(1));
+const niceDate = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const mins = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const hhmm = n => { n = ((n % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
+function phoneWa(p) {
+  let d = String(p || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('0')) d = '972' + d.slice(1);
+  return d.length >= 11 ? d : '';
+}
+const first = s => String(s || '').trim().split(/\s+/)[0] || '';
+/** "1130", "11.30", "9:5", "9" → "11:30", "09:05", "09:00"; anything else → "" */
+function normTime(v) {
+  v = String(v || '').trim().replace(/[.,;\s]/g, ':');
+  let m = /^(\d{1,2}):(\d{1,2})$/.exec(v) || /^(\d{1,2})(\d{2})$/.exec(v) || (/^\d{1,2}$/.test(v) ? [v, v, '0'] : null);
+  if (!m || +m[1] > 23 || +m[2] > 59) return '';
+  return String(+m[1]).padStart(2, '0') + ':' + String(+m[2]).padStart(2, '0');
+}
+
+// her usual day: what happens, and how many minutes after the line before it (she fixes the times per wedding)
+const TEMPLATE = [
+  ['עפרה מגיעה לכלה', 0, 'prep'], ['צילומי התארגנות', 10, 'prep'], ['נסיעה לצילומים', 80], ['צילומי חתן', 30], ['צילומי כלה', 30],
+  ['נסיעה לאולם', 60], ['צילומי משפחת החתן', 30, 'venue'], ['צילומי משפחת הכלה', 15, 'venue'], ['קבלת פנים', 15, 'venue'],
+  ['כיסא כלה', 60, 'venue'], ['חופה', 15, 'venue'], ['צילומי זוגיות', 30], ['מנה ראשונה', 20, 'venue'], ['סבב ראשון', 30, 'venue'],
+  ['מנה שניה', 30, 'venue'], ['סבב שני', 30, 'venue']
+];
+
+if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
+
+// ======================================================= the editor (hers)
+function editor(eventId) {
+  const app = $('app');
+  const K = '#' + encodeURIComponent(KEY);
+  let D = null, S = null, timer = null, saving = false, again = false;
+
+  app.innerHTML = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav><p class="muted">טוען…</p>';
+  if (!eventId) { app.innerHTML += '<p>חסר אירוע. נכנסים לכאן מכרטיס החתונה במסך ניהול אירועים.</p>'; return; }
+
+  api('day', { key: KEY, eventId: eventId }).then(d => {
+    D = d; S = d.schedule || null; draw();
+  }).catch(e => { app.querySelector('.muted').textContent = 'לא הצלחתי לטעון: ' + (e.message || e); });
+
+  const pill = (t, err) => { let el = $('save'); if (!el) { el = document.createElement('div'); el.id = 'save'; el.className = 'save'; document.body.appendChild(el); } el.textContent = t; el.classList.toggle('err', !!err); };
+  function save() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (saving) { again = true; return; }
+      saving = true; pill('שומר…');
+      api('daysave', { key: KEY, eventId: eventId, schedule: S }).then(r => {
+        D.links = r.links; pill('נשמר ✓'); drawShare();
+      }).catch(e => pill('לא נשמר: ' + (e.message || e), true))
+        .finally(() => { saving = false; if (again) { again = false; save(); } });
+    }, 900);
+  }
+
+  function fromTemplate(start) {
+    const f = D.form || {}, venue = f.venue || D.venue || '';
+    let cur = mins(start);
+    S = { rows: TEMPLATE.map(([what, after, place]) => {
+      cur += after;
+      return { t: hhmm(cur), what: what, where: place === 'prep' ? (f.prep || '') : place === 'venue' ? venue : '', who: '', note: '' };
+    }), note: '' };
+    draw(); save();
+  }
+
+  function sortRows() {
+    S.rows.sort((a, b) => (mins(a.t) == null ? 1e9 : mins(a.t)) - (mins(b.t) == null ? 1e9 : mins(b.t)));
+  }
+
+  function draw() {
+    const f = D.form || {};
+    const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
+    const place = [f.venue || D.venue, f.prep ? 'התארגנות: ' + f.prep : ''].filter(Boolean).join(' · ');
+    let h = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav>' +
+      '<h1>הלו"ז של ' + esc(couple) + '</h1><p class="sub">' + esc(niceDate(D.date)) + (place ? ' · ' + esc(place) : '') + '</p>';
+    if (!S || !S.rows.length) {
+      h += '<section class="card"><b>בואי נבנה את הלו"ז</b><p class="muted" style="margin:4px 0 0">מתחילים מהיום הרגיל שלך, ואת מתקנת מה שצריך. השעות מחושבות לפי משך כל שלב.</p>' +
+        '<div class="start"><label>מתי את מגיעה לכלה? <input id="start" inputmode="numeric" maxlength="5" value="12:00" style="width:80px;direction:ltr"></label>' +
+        '<button class="btn" id="mk">יצירת לו"ז מהתבנית</button><button class="btn ghost" id="empty">לו"ז ריק</button></div></section>';
+      app.innerHTML = h;
+      $('mk').onclick = () => fromTemplate(normTime($('start').value) || '12:00');
+      $('empty').onclick = () => { S = { rows: [{ t: '', what: '', where: '', who: '', note: '' }], note: '' }; draw(); };
+      return;
+    }
+    h += '<section class="card"><div class="tl" id="tl">' + S.rows.map((r, i) => rowHtml(r, i)).join('') + '</div>' +
+      '<button class="add" id="add">+ הוספת שורה</button></section>' +
+      '<section class="card"><b>הערות כלליות</b><textarea id="gnote" placeholder="רשימת צילומים חשובה, בקשות מיוחדות, חניה…" rows="3">' + esc(S.note || '') + '</textarea></section>' +
+      '<section class="card" id="share"></section>';
+    app.innerHTML = h;
+    wire(); drawShare();
+  }
+
+  function rowHtml(r, i) {
+    const who = [['me', 'אני'], ['second', 'צלם שני'], ['both', 'שנינו']];
+    return '<div class="row" data-i="' + i + '">' +
+      '<div class="time"><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"></div>' +
+      '<div><div class="what"><input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה"></div>' +
+      '<div class="where"><input data-k="where" value="' + esc(r.where) + '" placeholder="📍 איפה"></div>' +
+      '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה" rows="1">' + esc(r.note) + '</textarea></div></div>' +
+      '<div class="more"><span class="who">' + who.map(([k, t]) => '<button data-who="' + k + '"' + (r.who === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</span>' +
+      (r.note ? '' : '<button class="linkbtn" data-addnote>+ הערה</button>') +
+      '<span class="acts"><button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
+      '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>' +
+      '<button class="ico" data-del title="מחיקה">✕</button></span></div></div>';
+  }
+
+  function wire() {
+    const tl = $('tl');
+    tl.addEventListener('input', ev => {
+      const k = ev.target.dataset.k; if (!k || k === 't') return;
+      const i = +ev.target.closest('.row').dataset.i; S.rows[i][k] = ev.target.value; save();
+    });
+    tl.addEventListener('change', ev => {                     // a new time: tidy it, save, and put the line in its place
+      if (ev.target.dataset.k !== 't') return;
+      const i = +ev.target.closest('.row').dataset.i;
+      const t = normTime(ev.target.value);
+      ev.target.value = t; S.rows[i].t = t; save();
+      const before = S.rows.map(r => r.t).join();
+      sortRows(); if (S.rows.map(r => r.t).join() !== before) draw();
+    });
+    tl.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const i = +b.closest('.row').dataset.i, r = S.rows[i];
+      if (b.dataset.shift) {
+        const d = +b.dataset.shift;
+        S.rows.slice(i).forEach(x => { if (mins(x.t) != null) x.t = hhmm(mins(x.t) + d); });
+      } else if (b.hasAttribute('data-del')) {
+        if ((r.what || r.note) && !confirm('למחוק את "' + (r.what || 'השורה') + '"?')) return;
+        S.rows.splice(i, 1);
+      } else if (b.dataset.who) {
+        r.who = r.who === b.dataset.who ? '' : b.dataset.who;
+      } else if (b.hasAttribute('data-addnote')) {
+        const box = b.closest('.row').querySelector('.note'); box.hidden = false; b.remove(); box.querySelector('textarea').focus(); return;
+      } else return;
+      draw(); save();
+    });
+    $('add').onclick = () => {
+      const last = S.rows.length ? mins(S.rows[S.rows.length - 1].t) : null;
+      S.rows.push({ t: last == null ? '' : hhmm(last + 30), what: '', where: '', who: '', note: '' });
+      draw(); const ins = document.querySelectorAll('.row .what input'); ins[ins.length - 1].focus();
+    };
+    $('gnote').oninput = e => { S.note = e.target.value; save(); };
+  }
+
+  function drawShare() {
+    const box = $('share'); if (!box) return;
+    if (!D.links) { box.innerHTML = '<b>שליחה</b><p class="muted">אחרי השמירה הראשונה יופיעו כאן קישורים לצלם השני ולזוג.</p>'; return; }
+    const f = D.form || {};
+    const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
+    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d[\d,.]*\s*₪?\s*$/, '');
+    const textSecond = 'היי' + (sec ? ' ' + first(sec) : '') + ' 😊 הנה הלו"ז והפרטים לחתונה של ' + couple + ' ב' + niceDate(D.date) + ':\n' + D.links.second;
+    const textCouple = 'היי ' + (first(f.bride) || '') + ' 💛 הנה הלו"ז שבנינו ליום שלכם. אם משהו לא מסתדר או משתנה, תכתבו לי:\n' + D.links.couple;
+    const bride = phoneWa(f.phoneBride);
+    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות, אנשי קשר ומי מצלם מה. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
+      '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
+      '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
+      '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת הקישור של הצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת הקישור של הזוג</button> · ' +
+      '<a class="linkbtn" target="_blank" href="' + esc(D.links.couple) + '">איך הזוג רואה את זה</a></p>';
+    $('sh-second').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(textSecond), '_blank');
+    $('sh-couple').onclick = () => window.open('https://wa.me/' + bride + '?text=' + encodeURIComponent(textCouple), '_blank');
+    const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => pill('הקישור הועתק ✓'), () => prompt('להעתקה:', t));
+    $('cp-second').onclick = () => copy(D.links.second);
+    $('cp-couple').onclick = () => copy(D.links.couple);
+  }
+}
+
+// ======================================================= the shared page (second shooter / couple)
+function shared(token) {
+  const app = $('app');
+  document.body.classList.add('view');
+  api('dayview', { t: token }).then(d => {
+    const who = { me: 'עפרה', second: 'צלם שני', both: 'שניהם' };
+    let h = '<div class="hero"><div class="k">' + (d.forCouple ? 'הלו"ז שלנו ליום החתונה' : 'לו"ז ופרטים לצלם השני') + '</div>' +
+      '<h1>' + esc(d.name) + '</h1><p class="sub">' + esc(niceDate(d.date)) + '</p></div>';
+    const places = [d.prep ? ['התארגנות', d.prep] : null, d.venue ? ['האירוע', d.venue] : null].filter(Boolean);
+    if (places.length || (d.contacts && d.contacts.length)) {
+      h += '<section class="card">' + places.map(([k, v]) => '<div><span class="muted">' + k + ':</span> <a target="_blank" rel="noopener" href="https://waze.com/ul?q=' + encodeURIComponent(v) + '">' + esc(v) + '</a></div>').join('');
+      if (d.contacts && d.contacts.length) h += '<div class="contacts" style="margin-top:6px">' + d.contacts.map(c => '<a href="https://wa.me/' + phoneWa(c.phone) + '" target="_blank" rel="noopener">💬 ' + esc(first(c.name)) + '</a>').join('') + '</div>';
+      h += '</section>';
+    }
+    h += '<section class="card"><div class="tl">' + (d.rows || []).map(r =>
+      '<div class="row"><div class="t">' + esc(r.t) + '</div><div><div class="w">' + esc(r.what) +
+      (!d.forCouple && r.who ? '<span class="tag">' + who[r.who] + '</span>' : '') + '</div>' +
+      (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
+      '</div></section>';
+    if (d.note) h += '<section class="card"><b>הערות</b><div class="n">' + esc(d.note) + '</div></section>';
+    h += '<p class="foot">' + (d.forCouple ? 'השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור 💛' : '') + '<br>עפרה צלמת</p>';
+    app.innerHTML = h;
+  }).catch(e => { app.innerHTML = '<p style="text-align:center;padding:40px">' + esc(e.message || e) + '</p>'; });
+}
+</script>
+</body>
+</html>
