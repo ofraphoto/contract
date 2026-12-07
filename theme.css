@@ -1,0 +1,54 @@
+/* עפרה צלמת · עיצוב "מרווה" (B) למערכת הפנימית: בית, ניהול אירועים, חוזים.
+   קובץ אחד לכל המסכים: שינוי צבע או פונט כאן משנה את כולם. */
+:root {
+  --paper:#f4f3ef; --card:#fff; --ink:#2f3a33; --soft:#7c857e; --line:#e3e6e0;
+  --accent:#5f7a65; --accent-soft:#e6ede5;
+  --ok:#4f7a5f; --ok-soft:#e4efe6; --warn:#c08447; --warn-soft:#f7ecdf; --err:#c0614d; --err-soft:#f7e5e0;
+  --serif:"Rubik",-apple-system,"Segoe UI",Arial,sans-serif;
+  --sans:"Assistant",-apple-system,"Segoe UI",Arial,sans-serif;
+  --shadow:0 4px 18px rgba(40,60,45,.06);
+}
+body { font-size:16px; -webkit-font-smoothing:antialiased; }
+h1, h2, .hello { font-family:var(--serif); font-weight:500; letter-spacing:-.2px; }
+h1, .hello { font-size:32px; }
+.hello { font-size:34px; }
+h2 { font-size:20px; }
+details.box summary { font-family:var(--serif); font-weight:500; }
+
+/* תפריט עליון */
+nav { background:#fff; padding:5px; border-radius:99px; display:inline-flex; box-shadow:var(--shadow); max-width:100%; }
+nav a { border:0 !important; background:transparent; font-weight:600; }
+nav a.on { background:var(--accent); color:#fff; }
+
+/* כרטיסים */
+.card, .ev, .todo, .stat, .tile, .link, .next { border:0; border-radius:22px; box-shadow:var(--shadow); }
+.ev { padding:16px 18px 14px; }
+.ev .name { font-family:var(--serif); font-weight:500; }
+.ev.flash { outline-color:var(--accent); }
+.badge { background:#efefea; }
+.rcpt, .from-ev { background:var(--accent-soft); }
+input, textarea { border-radius:12px; background:#fbfbf9; }
+.primary { border-radius:14px; }
+.ghost { border-radius:10px; }
+.tag { background:var(--warn-soft); }
+.result { background:var(--ok-soft); border:0; }
+
+/* שלבים (ניהול אירועים) */
+.ev .st { border-color:#d6dbd3; }
+.ev .st.done { border-color:transparent; }
+
+/* דף הבית */
+.stat b { font-family:var(--serif); font-weight:600; font-size:34px; color:var(--ink); }
+.stat.warn b { color:var(--warn); } .stat.err b { color:var(--err); }
+.today .stat:nth-child(1) { background:#e6ede5; } .today .stat:nth-child(2) { background:#f1e9e2; }
+.today .stat:nth-child(3) { background:#e8e6f0; } .today .stat:nth-child(4) { background:#f6e6e1; }
+.next { background:#fff; border-right:5px solid var(--accent); }
+.next .who { font-family:var(--serif); font-weight:500; }
+.next .lbl { color:var(--accent); }
+.todo h3 a { color:var(--accent); }
+.tile .t { font-family:var(--serif); font-weight:500; font-size:18px; }
+.tile.main { background:linear-gradient(135deg,#7f9a83,#5d7562); }
+.tile.main .d { color:#e5eee6; }
+.tile .ic { width:46px; height:46px; border-radius:14px; background:var(--accent-soft); display:grid; place-items:center; font-size:22px; }
+.tile.main .ic { background:rgba(255,255,255,.18); }
+.link .ic { width:38px; height:38px; flex:none; border-radius:12px; background:var(--paper); display:grid; place-items:center; font-size:18px; }
