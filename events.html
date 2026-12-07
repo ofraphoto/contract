@@ -83,7 +83,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -473,8 +473,15 @@ function copyText(t) {
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
 
 const PENDING = {};                                 // selections made in the last 2 minutes win over a reload
+// fast open: show the last data saved on this device at once, then refresh from the server in the background
+const CK = 'ofra_events_v1', FP = KEY.length + ':' + KEY.slice(-4);
+function cached() { try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.fp === FP && c.d) { const n = new Date(); c.d.today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); return c.d; } } catch (e) {} return null; }
+function keep(d) { try { localStorage.setItem(CK, JSON.stringify({ fp: FP, t: Date.now(), d: d })); } catch (e) {} }
+function syncing(on) { let el = $('sync'); if (!el) { el = document.createElement('div'); el.id = 'sync'; el.className = 'sync'; el.textContent = 'מתעדכן…'; document.body.appendChild(el); } el.classList.toggle('show', !!on); }
 function load() {
-  return api('events', { key: KEY }).then(d => {
+  syncing(true);
+  return api('events', { key: KEY }).finally(() => syncing(false)).then(d => {
+    keep(JSON.parse(JSON.stringify(d)));
     Object.keys(PENDING).forEach(pk => {
       const [id, k] = [pk.slice(0, pk.lastIndexOf('|')), pk.slice(pk.lastIndexOf('|') + 1)], p = PENDING[pk];
       if (Date.now() - p.t > 120000) { delete PENDING[pk]; return; }
@@ -483,7 +490,10 @@ function load() {
     DATA = d; TODAY = d.today; DELIVERY = d.deliveryDays || 60; render();
   });
 }
+const FIRST = cached();
+if (FIRST) { DATA = FIRST; TODAY = FIRST.today; DELIVERY = FIRST.deliveryDays || 60; render(); }
 load().catch(e => {
+  if (FIRST) { toast('לא הצלחתי לרענן: ' + (e.message || e)); return; }
   document.querySelector('.wrap').innerHTML = '<nav><a href="home.html#' + esc(encodeURIComponent(KEY)) + '">בית</a><a class="on">ניהול אירועים</a><a href="admin.html#' + esc(encodeURIComponent(KEY)) + '">חוזים</a></nav>' +
     '<section class="ev"><h2>לא הצלחתי לטעון</h2><p class="muted err-msg">' + esc(e.message || e) + '</p>' +
     '<p class="muted">יש לפתוח את המסך דרך קיצור הדרך, או דרך הלשונית "ניהול אירועים" במסך החוזים.</p></section>';

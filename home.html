@@ -68,7 +68,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="theme.css?v=1">
+<link rel="stylesheet" href="theme.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -103,7 +103,7 @@
     <a class="link" target="_blank" rel="noopener" href="https://liel.co.il/"><span class="ic">📕</span><span><span class="t">ליאל</span><br><span class="d">הזמנת אלבומים</span></span></a>
     <a class="link" target="_blank" rel="noopener" href="https://mega.nz/fm"><span class="ic">☁️</span><span><span class="t">MEGA</span><br><span class="d">גיבויים וקטלוגים</span></span></a>
     <a class="link" target="_blank" rel="noopener" href="https://app.icount.co.il/"><span class="ic">🧾</span><span><span class="t">iCount</span><br><span class="d">קבלות וחשבוניות</span></span></a>
-    <a class="link" target="_blank" rel="noopener" href="https://imagen-ai.com/"><span class="ic">✨</span><span><span class="t">Imagen</span><br><span class="d">עריכה אוטומטית</span></span></a>
+    <a class="link" target="_blank" rel="noopener" href="https://www.instagram.com/ofra_photo/"><span class="ic">📸</span><span><span class="t">אינסטגרם</span><br><span class="d">@ofra_photo</span></span></a>
     <a class="link" target="_blank" rel="noopener" href="https://drive.google.com/drive/my-drive"><span class="ic">📁</span><span><span class="t">Drive</span><br><span class="d">חוזים חתומים ומסמכים</span></span></a>
   </div>
 
@@ -175,7 +175,17 @@ function summary(d) {
     todo.slice(0, 5).map(t => '<li><span class="dot ' + (t[0] ? 'err' : '') + '"></span><b>' + esc(t[1]) + '</b> · ' + esc(t[2]) + '</li>').join('') +
     (todo.length > 5 ? '<li class="muted">ועוד ' + (todo.length - 5) + '...</li>' : '') + '</ul>';
 }
-api('events', { key: KEY }).then(summary).catch(e => {
+// fast open: the last data saved on this device first (shared with the events screen), then fresh from the server
+const CK = 'ofra_events_v1', FP = KEY.length + ':' + KEY.slice(-4);
+let shown = false;
+try { const c = JSON.parse(localStorage.getItem(CK) || 'null');
+  if (c && c.fp === FP && c.d) { const t = new Date(); c.d.today = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); summary(c.d); shown = true; } } catch (e) {}
+const sync = document.createElement('div'); sync.className = 'sync show'; sync.textContent = 'מתעדכן…'; document.body.appendChild(sync);
+api('events', { key: KEY }).finally(() => sync.classList.remove('show')).then(d => {
+  try { localStorage.setItem(CK, JSON.stringify({ fp: FP, t: Date.now(), d: d })); } catch (e) {}
+  summary(d);
+}).catch(e => {
+  if (shown) return;
   $('today').hidden = true;
   $('foot').textContent = 'לא הצלחתי לטעון את הסיכום: ' + (e.message || e) + '. אפשר להיכנס דרך קיצור הדרך "מסך חוזים".';
 });
