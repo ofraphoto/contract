@@ -63,6 +63,9 @@
   .contacts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px; }
   .contacts a { color:var(--accent); text-decoration:none; }
   .daylink { color:var(--accent); text-decoration:none; font-weight:600; white-space:nowrap; }
+  .mynotes { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-top:4px; font-size:13px; }
+  .mynote { background:#f7f3e8; border-radius:10px; padding:2px 8px; }
+  .mynote .x { font-size:11px; color:var(--soft); padding:0 2px; }
   .daylink:not(.has) { opacity:.75; font-weight:400; }
   .contacts .num { color:var(--soft); direction:ltr; unicode-bidi:isolate; }
   .linkbtn { font:inherit; font-size:12px; border:0; background:none; color:var(--accent); cursor:pointer; padding:0; text-decoration:underline dotted; }
@@ -333,6 +336,10 @@ function card(e, mode) {
     html += '<div class="notes">' + (info.length ? esc(info.join(' · ')) + ' · ' : '') + day + '</div>';
   } else if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
+  const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
+  html += '<div class="mynotes">' + mine.map((t, k) => '<span class="mynote">📝 ' + esc(t) +
+    ' <button class="linkbtn x" data-delnote="' + esc(e.id) + '" data-k="' + k + '" title="מחיקת ההערה">✕</button></span>').join('') +
+    '<button class="linkbtn" data-addnote="' + esc(e.id) + '">+ הערה</button></div>';
   if (f) {
     const ph = [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => phoneWa(x[1]));
     if (ph.length) html += '<div class="contacts">' + ph.map(([n, p]) =>
@@ -415,6 +422,25 @@ document.addEventListener('click', ev => {
   if (go) {
     const el = $('ev-' + go.dataset.go);
     if (el) { if (el.closest('details')) el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+    return;
+  }
+  const nb = ev.target.closest('button[data-addnote], button[data-delnote]');
+  if (nb) {
+    const e = DATA.events.find(x => x.id === (nb.dataset.addnote || nb.dataset.delnote));
+    const lines = String(e.myNotes || '').split('\n').filter(l => l.trim());
+    if (nb.dataset.addnote) {
+      const t = prompt('הערה לחתונה של ' + displayName(e) + ':');
+      if (!t || !t.trim()) return;
+      lines.push(t.trim().replace(/\s*\n\s*/g, ' '));
+    } else {
+      if (!confirm('למחוק את ההערה "' + lines[+nb.dataset.k] + '"?')) return;
+      lines.splice(+nb.dataset.k, 1);
+    }
+    const before = e.myNotes;
+    e.myNotes = lines.join('\n'); render();
+    api('mark', { key: KEY, eventId: e.id, field: 'notes', value: e.myNotes })
+      .then(() => toast(nb.dataset.addnote ? 'ההערה נשמרה' : 'ההערה נמחקה'))
+      .catch(err => { e.myNotes = before; render(); alert('לא נשמר: ' + (err.message || err)); });
     return;
   }
   const rb = ev.target.closest('button[data-rcpt]');
