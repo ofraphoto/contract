@@ -53,6 +53,9 @@
   nav { display:flex; gap:6px; margin-bottom:18px; }
   nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; font-size:14px; }
   nav a.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .cmt { font-size:13px; color:#9a5b2e; background:#fbf1e6; border-radius:8px; padding:3px 8px; margin-top:4px; }
+  .cmt.done { color:var(--soft); background:#f3f3ef; }
+  .linkb { border:0; background:none; color:var(--accent); font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; padding:0 4px; }
   .from-ev { background:#f6ede4; border-radius:10px; padding:8px 12px; font-size:14px; margin-bottom:12px; }
   @media (max-width:640px) { .grid { grid-template-columns:1fr 1fr; } .grid .wide { grid-column: span 2; } .hide-m { display:none; } }
 </style>
@@ -126,7 +129,7 @@
   </section>
 
   <section class="card result" id="result">
-    <h2>החוזה של <span id="r-couple"></span> מוכן ✨</h2>
+    <h2 id="r-title">החוזה של <span id="r-couple"></span> מוכן ✨</h2>
     <div class="linkbox"><input id="r-link" readonly><button class="ghost" id="r-copy" type="button">העתקה</button></div>
     <div class="row-acts">
       <button class="wa" id="r-wa" type="button">שליחה בוואטסאפ</button>
@@ -232,9 +235,38 @@ $('o-make').onclick = () => {
 };
 $('o-new').onclick = () => { ['o-date', 'o-total', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
 
+// ---- edit a contract that is not signed yet (the couple sees the new text at the same link)
+let EDIT_ID = '';
+function startEdit(id) {
+  api('getc', { key: KEY, id: id }).then(c => {
+    if (c.signed) { alert('החוזה כבר נחתם'); return; }
+    clearEvent(); EDIT_ID = c.id;
+    const v = c.values || {};
+    $('couple').value = c.couple; $('prep').value = v.prep || ''; $('venue').value = v.venue || '';
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(v.date || '');
+    $('date').value = m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '';
+    ['travel', 'total', 'hours', 'second', 'albums', 'deposit'].forEach(k => $(k).value = v[k] || '');
+    loadClauses(c.clauses || null);
+    $('fromEv').innerHTML = 'עורכת את החוזה של <b>' + esc(c.couple) + '</b>. הזוג יראה את השינויים באותו קישור. ' +
+      (c.comment ? '<br>ההערה שלהם: ' + esc(c.comment.split('\n').pop()) + ' ' : '') + '<a href="#" id="cancelEdit">ביטול העריכה</a>';
+    $('fromEv').hidden = false;
+    $('cancelEdit').onclick = ev => { ev.preventDefault(); stopEdit(); resetForm(); };
+    $('create').textContent = 'שמירת השינויים בחוזה';
+    $('couple').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }).catch(e => alert(e.message || e));
+}
+function stopEdit() { EDIT_ID = ''; $('fromEv').hidden = true; $('create').textContent = 'יצירת חוזה וקישור לזוג'; }
+
 // ---- create
 $('create').onclick = () => {
   const v = values(); $('err').textContent = '';
+  if (EDIT_ID) {
+    if (!v.couple || !v.total) { $('err').textContent = 'חסר שם הזוג או מחיר'; return; }
+    $('create').disabled = true; $('create').textContent = 'שומר...';
+    return api('update', { key: KEY, id: EDIT_ID, d: Object.assign({}, v, { clauses: edited() ? current() : null }) }).then(r => {
+      $('create').disabled = false; stopEdit(); showResult(v.couple, r.url); $('r-title').textContent = 'החוזה של ' + v.couple + ' עודכן ✓'; loadList();
+    }).catch(e => { $('create').disabled = false; $('create').textContent = 'שמירת השינויים בחוזה'; $('err').textContent = 'שגיאה: ' + (e.message || e); });
+  }
   const miss = [['couple', 'שם הזוג'], ['date', 'תאריך'], ['prep', 'מיקום התארגנות'], ['venue', 'מיקום האירוע'], ['total', 'סה"כ']]
     .filter(([k]) => !v[k]).map(([, n]) => n);
   if (miss.length) { $('err').textContent = 'חסר: ' + miss.join(', '); return; }
@@ -263,6 +295,7 @@ function copyText(t, btn) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
 }
 function showResult(couple, url) {
+  $('r-title').innerHTML = 'החוזה של <span id="r-couple"></span> מוכן ✨';
   $('r-couple').textContent = couple; $('r-link').value = url; $('r-open').href = url;
   $('r-copy').onclick = () => copyText(url, $('r-copy'));
   const phone = PHONE;
@@ -308,11 +341,14 @@ function loadList() {
 function renderList() {
   if (!rows.length) { $('list').textContent = 'עוד אין חוזים.'; return; }
   $('list').innerHTML = '<table><thead><tr><th>זוג</th><th class="hide-m">תאריך אירוע</th><th>סטטוס</th><th></th></tr></thead><tbody>' +
-    rows.map((r, i) => '<tr><td>' + esc(r.couple) + (r.edited ? '<span class="tag">נוסח מותאם</span>' : '') + '</td>' +
+    rows.map((r, i) => '<tr><td>' + esc(r.couple) + (r.edited ? '<span class="tag">נוסח מותאם</span>' : '') +
+      (r.comment ? '<div class="cmt' + (r.commentDone ? ' done' : '') + '">💬 ' + esc(r.comment.split('\n').pop()) +
+        (r.commentDone ? ' (טופל)' : ' <button class="linkb" data-i="' + i + '" data-a="cdone">סימון כטופל</button>') + '</div>' : '') + '</td>' +
       '<td class="hide-m">' + esc(r.date) + '</td>' +
       '<td><span class="st ' + r.status + '">' + ST[r.status] + '</span><div class="muted">' +
         esc(r.status === 'signed' ? fmt(r.signedAt) : r.status === 'viewed' ? 'נפתח ' + fmt(r.viewedAt) : '') + '</div></td>' +
       '<td><div class="row-acts" style="margin:0">' +
+        (r.status !== 'signed' ? '<button class="ghost" data-i="' + i + '" data-a="edit">עריכה</button>' : '') +
         (r.status === 'signed'
           ? '<a class="ghost" style="text-decoration:none" target="_blank" href="' + esc(r.pdfUrl) + '">PDF חתום</a>'
           : '<button class="ghost" data-i="' + i + '" data-a="copy">קישור</button><button class="ghost" data-i="' + i + '" data-a="wa">וואטסאפ</button>') +
@@ -320,6 +356,8 @@ function renderList() {
       '</div></td></tr>').join('') + '</tbody></table>';
   $('list').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     const r = rows[+b.dataset.i];
+    if (b.dataset.a === 'edit') return startEdit(r.id);
+    if (b.dataset.a === 'cdone') return api('commentdone', { key: KEY, id: r.id }).then(loadList).catch(e => alert(e.message || e));
     if (b.dataset.a === 'copy') copyText(r.url, b);
     if (b.dataset.a === 'wa') openWa(r.couple, r.url);
     if (b.dataset.a === 'del' && confirm(r.status === 'signed'
