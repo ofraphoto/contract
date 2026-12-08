@@ -145,7 +145,7 @@ function editor(eventId) {
       if (saving) { again = true; return; }
       saving = true; pill('שומר…');
       api('daysave', { key: KEY, eventId: eventId, schedule: S }).then(r => {
-        D.links = r.links; pill('נשמר ✓'); drawShare();
+        D.links = r.links; pill('נשמר ✓');
       }).catch(e => pill('לא נשמר: ' + (e.message || e), true))
         .finally(() => { saving = false; if (again) { again = false; save(); } });
     }, 900);
@@ -260,24 +260,51 @@ function editor(eventId) {
 
   function drawShare() {
     const box = $('share'); if (!box) return;
-    if (!D.links) { box.innerHTML = '<b>שליחה</b><p class="muted">אחרי השמירה הראשונה יופיעו כאן קישורים לצלם השני ולזוג.</p>'; return; }
+    const f = D.form || {};
+    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d[\d,.]*\s*₪?\s*$/, '');
+    const bride = phoneWa(f.phoneBride);
+    box.innerHTML = '<b>שליחה בוואטסאפ</b><p class="muted" style="margin:2px 0 10px">הלו"ז נכנס להודעה עצמה, כמו שהוא עכשיו. הזוג מקבל שעות, מה ואיפה. הצלם השני מקבל גם הערות, כתובות וטלפונים. הפרטים משיחת התכנון לא נשלחים. ההודעה נפתחת בוואטסאפ ואת שולחת.</p>' +
+      '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
+      '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
+      '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת ההודעה לצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת ההודעה לזוג</button></p>';
+    // built on click, so the message has the schedule as it is right now
+    $('sh-second').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(message(false)), '_blank');
+    $('sh-couple').onclick = () => window.open('https://wa.me/' + bride + '?text=' + encodeURIComponent(message(true)), '_blank');
+    const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => pill('ההודעה הועתקה ✓'), () => prompt('להעתקה:', t));
+    $('cp-second').onclick = () => copy(message(false));
+    $('cp-couple').onclick = () => copy(message(true));
+  }
+
+  /** The whole schedule as a WhatsApp message (*bold* works there). */
+  function message(forCouple) {
     const f = D.form || {};
     const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
     const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d[\d,.]*\s*₪?\s*$/, '');
-    const textSecond = 'היי' + (sec ? ' ' + first(sec) : '') + ' 😊 הנה הלו"ז והפרטים לחתונה של ' + couple + ' ב' + niceDate(D.date) + ':\n' + D.links.second;
-    const textCouple = 'היי ' + (first(f.bride) || '') + ' 💛 הנה הלו"ז שבנינו ליום שלכם. אם משהו לא מסתדר או משתנה, תכתבו לי:\n' + D.links.couple;
-    const bride = phoneWa(f.phoneBride);
-    box.innerHTML = '<b>שליחה</b><p class="muted" style="margin:2px 0 10px">כל אחד מקבל קישור משלו. הזוג רואה שעות, מה ואיפה. הצלם השני רואה גם הערות ואנשי קשר. הפרטים משיחת התכנון נשארים רק אצלך. הקישורים מתעדכנים לבד כשאת משנה כאן משהו.</p>' +
-      '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
-      '<button class="btn wa" id="sh-couple">💬 לזוג' + (bride ? ' (ל' + esc(first(f.bride)) + ')' : '') + '</button></div>' +
-      '<p class="muted" style="margin:10px 0 0"><button class="linkbtn" id="cp-second">העתקת הקישור של הצלם השני</button> · <button class="linkbtn" id="cp-couple">העתקת הקישור של הזוג</button> · ' +
-      '<a class="linkbtn" target="_blank" href="' + esc(D.links.couple) + '">איך הזוג רואה את זה</a> · <a class="linkbtn" target="_blank" href="' + esc(D.links.second) + '">איך הצלם השני רואה</a></p>';
-    $('sh-second').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(textSecond), '_blank');
-    $('sh-couple').onclick = () => window.open('https://wa.me/' + bride + '?text=' + encodeURIComponent(textCouple), '_blank');
-    const copy = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => pill('הקישור הועתק ✓'), () => prompt('להעתקה:', t));
-    $('cp-second').onclick = () => copy(D.links.second);
-    $('cp-couple').onclick = () => copy(D.links.couple);
+    const rows = ((S && S.rows) || []).filter(r => r.t || r.what);
+    const L = [];
+    if (forCouple) L.push('היי ' + (first(f.bride) || '') + ' 💛', 'הנה הלו"ז שבנינו ליום שלכם, ' + niceDate(D.date) + ':', '');
+    else L.push('היי' + (sec ? ' ' + first(sec) : '') + ' 😊', 'הלו"ז והפרטים לחתונה של *' + couple + '*, ' + niceDate(D.date) + ':', '');
+    if (!forCouple) {
+      const venue = f.venue || D.venue;
+      if (f.prep) L.push('📍 התארגנות: ' + f.prep);
+      if (venue) L.push('📍 אולם: ' + venue);
+      [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => x[0] && x[1]).forEach(x => L.push('📞 ' + first(x[0]) + ': ' + x[1]));
+      if (L[L.length - 1] !== '') L.push('');
+    }
+    let here = '';                                     // a place is written once, until it changes
+    rows.forEach(r => {
+      const w = r.where && r.where.trim() !== here ? ' · ' + r.where.trim() : '';
+      if (r.where && r.where.trim()) here = r.where.trim();
+      L.push('*' + (r.t || '--:--') + '* ' + r.what + w);
+      if (!forCouple && r.note) L.push('     ' + r.note.replace(/\n/g, ' '));
+    });
+    if (!forCouple && S && S.note && S.note.trim()) L.push('', '*הערות:*', S.note.trim());
+    L.push('');
+    if (forCouple) L.push('השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור. אם משהו משתנה, תכתבו לי 💛');
+    else L.push('תודה! 🙏');
+    return L.join('\n');
   }
+
 }
 
 // ======================================================= the shared page (second shooter / couple)
