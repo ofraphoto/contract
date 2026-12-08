@@ -57,6 +57,8 @@
   .cmt { font-size:13px; color:#9a5b2e; background:#fbf1e6; border-radius:8px; padding:3px 8px; margin-top:4px; }
   .cmt.done { color:var(--soft); background:#f3f3ef; }
   .linkb { border:0; background:none; color:var(--accent); font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; padding:0 4px; }
+  body.editing .no-edit { display:none; }
+  body.editing #manualTitle { margin-top:0 !important; }
   .from-ev { background:#f6ede4; border-radius:10px; padding:8px 12px; font-size:14px; margin-bottom:12px; }
   @media (max-width:640px) { .grid { grid-template-columns:1fr 1fr; } .grid .wide { grid-column: span 2; } .hide-m { display:none; } }
 </style>
@@ -68,10 +70,10 @@
 <body>
 <div class="wrap">
   <nav><a id="nav-home">בית</a><a id="nav-ev">ניהול אירועים</a><a class="on">חוזים</a></nav>
-  <h1>זוג חדש</h1>
-  <p class="sub">ממלאים תאריך ומחיר, והזוג מקבל קישור אישי לשאלון. כשהם שולחים אותו, החוזה נפתח להם מיד לחתימה.</p>
+  <h1 class="no-edit">זוג חדש</h1>
+  <p class="sub no-edit">ממלאים תאריך ומחיר, והזוג מקבל קישור אישי לשאלון. כשהם שולחים אותו, החוזה נפתח להם מיד לחתימה.</p>
 
-  <section class="card">
+  <section class="card no-edit">
     <div class="grid">
       <label>תאריך האירוע<input id="o-date" type="date"></label>
       <label>המחיר שסוכם (₪)<input id="o-total" inputmode="numeric"></label>
@@ -91,8 +93,8 @@
     </div>
   </section>
 
-  <h1 style="margin-top:30px">יצירת חוזה ידנית</h1>
-  <p class="sub">כשצריך חוזה בלי השאלון: ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
+  <h1 style="margin-top:30px" id="manualTitle">יצירת חוזה ידנית</h1>
+  <p class="sub no-edit">כשצריך חוזה בלי השאלון: ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
 
   <section class="card">
     <div class="from-ev" id="fromEv" hidden></div>
@@ -142,7 +144,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card no-edit">
     <h2>החוזים שלי</h2>
     <div id="list" class="muted">טוען...</div>
   </section>
@@ -268,10 +270,13 @@ function startEdit(id) {
     $('fromEv').hidden = false;
     $('cancelEdit').onclick = ev => { ev.preventDefault(); stopEdit(); resetForm(); };
     $('create').textContent = 'שמירת השינויים בחוזה';
-    $('couple').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // only this contract on the screen while editing
+    document.body.classList.add('editing'); $('manualTitle').textContent = 'עריכת החוזה של ' + c.couple;
+    $('result').classList.remove('show'); window.scrollTo(0, 0);
   }).catch(e => alert(e.message || e));
 }
-function stopEdit() { EDIT_ID = ''; $('fromEv').hidden = true; $('create').textContent = 'יצירת חוזה וקישור לזוג'; }
+function stopEdit() { EDIT_ID = ''; $('fromEv').hidden = true; $('create').textContent = 'יצירת חוזה וקישור לזוג';
+  document.body.classList.remove('editing'); $('manualTitle').textContent = 'יצירת חוזה ידנית'; }
 
 // ---- create
 $('create').onclick = () => {

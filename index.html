@@ -40,7 +40,7 @@
   .asknote { background: var(--paper); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: 15px; }
   .split { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 10px; }
   .split div { display: flex; justify-content: space-between; margin: 3px 0; }
-  .split + .price { border-top: 0; margin-top: 4px; padding-top: 4px; }
+  .price + .split { border-top: 0; margin-top: 2px; padding-top: 0; font-size: 14px; }
   .muted { color: var(--soft); font-size: 14px; }
   .lines div { margin: 2px 0; }
   ol.clauses { margin: 0; padding: 0 22px 0 0; }
@@ -119,11 +119,11 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   <section class="card">
     <h2>פרטי הצעת המחיר בחבילה</h2>
     <div class="lines" id="pkg"></div>
-    <div class="split" id="split" hidden>
-      <div><span>המחיר שסוכם</span><span>₪<span id="v-price"></span></span></div>
-      <div><span>תוספת נסיעות</span><span>₪<span class="v-travel2"></span></span></div>
+    <div class="price"><span>המחיר הסופי</span><span><span class="sum">₪<span class="v-total"></span></span> <span class="muted">כולל מעמ</span></span></div>
+    <div class="split muted" id="split" hidden>
+      <div><span>מחיר הצילום</span><span>₪<span id="v-price"></span></span></div>
+      <div><span>נסיעות</span><span>₪<span class="v-travel2"></span></span></div>
     </div>
-    <div class="price"><span>סה"כ</span><span><span class="sum">₪<span class="v-total"></span></span> <span class="muted">כולל מעמ</span></span></div>
   </section>
 
   <section class="card">

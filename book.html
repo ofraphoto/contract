@@ -140,8 +140,9 @@ const form = document.getElementById('f');
 const O = new URLSearchParams(location.search).get('o') || '';       // a personal link with her date and price
 function agreed(price, travel, sum) {
   const a = document.getElementById('agreed');
-  a.innerHTML = 'המחיר שסיכמנו: <b>' + price + ' ₪</b>' +
-    (travel ? '<br><span class="small">תוספת נסיעות: ' + travel + ' ₪ · סה"כ ' + sum + ' ₪</span>' : '');
+  // the final price big; her price and the travel small underneath
+  a.innerHTML = 'המחיר הסופי: <b>' + sum + ' ₪</b>' +
+    (travel && travel !== '0' ? '<br><span class="small">מחיר הצילום ' + price + ' ₪ + נסיעות ' + travel + ' ₪</span>' : '');
   a.hidden = false;
 }
 if (O) {
