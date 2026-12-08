@@ -37,6 +37,10 @@
   .price { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--line);
            margin-top: 14px; padding-top: 12px; }
   .price .sum { font-family: var(--serif); font-size: 26px; }
+  .asknote { background: var(--paper); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: 15px; }
+  .split { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 10px; }
+  .split div { display: flex; justify-content: space-between; margin: 3px 0; }
+  .split + .price { border-top: 0; margin-top: 4px; padding-top: 4px; }
   .muted { color: var(--soft); font-size: 14px; }
   .lines div { margin: 2px 0; }
   ol.clauses { margin: 0; padding: 0 22px 0 0; }
@@ -115,6 +119,10 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   <section class="card">
     <h2>פרטי הצעת המחיר בחבילה</h2>
     <div class="lines" id="pkg"></div>
+    <div class="split" id="split" hidden>
+      <div><span>המחיר שסוכם</span><span>₪<span id="v-price"></span></span></div>
+      <div><span>תוספת נסיעות</span><span>₪<span class="v-travel2"></span></span></div>
+    </div>
     <div class="price"><span>סה"כ</span><span><span class="sum">₪<span class="v-total"></span></span> <span class="muted">כולל מעמ</span></span></div>
   </section>
 
@@ -136,6 +144,7 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   </section>
 
   <section class="card" id="sign">
+    <p class="asknote">יש לכם הערות או שאלות על החוזה? אשמח שתפנו אליי לפני שאתם חותמים.</p>
     <h2>חתימת הלקוח:</h2>
     <div class="signrow">
       <label class="f wide">שם מלא של החתן<input id="groom" autocomplete="off"></label>
@@ -200,7 +209,10 @@ function line(t) {
   return h.replace(/\{(\w+)\}/g, (m, k) => (k in V) ? '<span class="' + (SPAN[k] || '') + '">' + esc(V[k]) + '</span>' : m);
 }
 const lines = arr => arr.map(t => '<div>' + line(t) + '</div>').join('');
-$('pkg').innerHTML = lines(DATA.package);
+// her price and the travel are listed separately, and the total is both together
+const SPLIT = !!V.price;
+$('pkg').innerHTML = lines(SPLIT ? DATA.package.filter(t => t.indexOf('{travel}') < 0) : DATA.package);
+if (SPLIT) { $('v-price').textContent = V.price; document.querySelector('.v-travel2').textContent = V.travel || '0'; $('split').hidden = false; }
 $('alb').innerHTML = lines(DATA.albums);
 $('alb2').innerHTML = lines(DATA.albumsAfter);
 $('clauses').innerHTML = DATA.clauses.map(c => '<li>' + c.split('\n').map(line).join('<br>') + '</li>').join('');

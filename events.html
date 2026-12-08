@@ -215,7 +215,7 @@ function preSteps(e) {
   } else {
     const c = e.contract;
     out.push({ cls: c.status === 'signed' ? 'done' : (n <= 30 ? 'late' : 'now'), text: CT[c.status],
-               href: c.status === 'signed' ? c.pdfUrl : 'admin.html#' + encodeURIComponent(KEY), newTab: c.status === 'signed' });
+               href: c.status === 'signed' ? c.pdfUrl : 'admin.html?edit=' + encodeURIComponent(c.id) + '#' + encodeURIComponent(KEY), newTab: c.status === 'signed' });   // not signed yet: opens it for editing
   }
   out.push({ key: 'deposit', cls: m.deposit ? 'done' : ((e.contract && e.contract.status === 'signed') || m.paper ? 'now' : '') });
   out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });

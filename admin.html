@@ -49,6 +49,7 @@
   .st { font-size:13px; font-weight:600; white-space:nowrap; }
   .st.signed { color:var(--ok); } .st.viewed { color:var(--warn); } .st.created { color:var(--soft); }
   .err { color:var(--err); font-size:14px; margin-top:8px; }
+  .sumline { color:var(--accent); font-weight:600; font-size:15px; }
   .muted { color:var(--soft); font-size:13px; }
   nav { display:flex; gap:6px; margin-bottom:18px; }
   nav a { text-decoration:none; color:var(--soft); padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; font-size:14px; }
@@ -74,6 +75,7 @@
     <div class="grid">
       <label>תאריך האירוע<input id="o-date" type="date"></label>
       <label>המחיר שסוכם (₪)<input id="o-total" inputmode="numeric"></label>
+      <label>תשלום נסיעות (₪)<input id="o-travel" inputmode="numeric" placeholder="0"></label>
       <label>שם הכלה (בשבילך, לא חובה)<input id="o-name"></label>
       <label>טלפון הכלה (לוואטסאפ)<input id="o-phone" inputmode="tel" dir="ltr"></label>
     </div>
@@ -99,8 +101,9 @@
       <label>תאריך האירוע<input id="date" type="date"></label>
       <label>מיקום התארגנות<input id="prep"></label>
       <label>מיקום האירוע<input id="venue"></label>
-      <label>תוספת נסיעות (ש"ח)<input id="travel" inputmode="numeric"></label>
-      <label>סה"כ כולל מע"מ (₪)<input id="total" inputmode="numeric"></label>
+      <label>המחיר שסוכם (₪)<input id="total" inputmode="numeric"></label>
+      <label>תשלום נסיעות (₪)<input id="travel" inputmode="numeric"></label>
+      <div class="wide sumline" id="sumline"></div>
     </div>
 
     <details>
@@ -168,18 +171,27 @@ const money = v => { const n = num(v); return n ? Number(n).toLocaleString('en-U
 
 function resetForm() {
   ['couple', 'date', 'prep', 'venue'].forEach(k => $(k).value = '');
-  $('travel').value = D.defaults.travel; $('total').value = D.defaults.total;
+  $('travel').value = D.defaults.travel;
+  $('total').value = money(Math.max(0, Number(num(D.defaults.total)) - Number(num(D.defaults.travel))));   // her price, without the travel
+  showSum();
   $('hours').value = D.defaults.hours; $('second').value = D.defaults.second;
   $('albums').value = D.defaults.albums; $('deposit').value = D.defaults.deposit;
   loadClauses(null);
 }
 ['total', 'albums', 'deposit', 'travel'].forEach(k => $(k).addEventListener('blur', () => $(k).value = money($(k).value)));
+// the contract shows her price and the travel separately; the total is both together
+function showSum() {
+  const p = Number(num($('total').value)), t = Number(num($('travel').value));
+  $('sumline').textContent = p ? 'סה"כ בחוזה: ' + (p + t).toLocaleString('en-US') + ' ₪' + (t ? ' (כולל נסיעות)' : '') : '';
+}
+['total', 'travel'].forEach(k => $(k).addEventListener('input', showSum));
 
 function values() {
   let date = '';
   if ($('date').value) { const [y, m, d] = $('date').value.split('-'); date = Number(d) + '/' + Number(m) + '/' + y.slice(2); }
   return { couple: $('couple').value.trim(), date, prep: $('prep').value.trim(), venue: $('venue').value.trim(),
-           travel: money($('travel').value) || '0', total: money($('total').value), hours: num($('hours').value),
+           travel: money($('travel').value) || '0', price: money($('total').value),
+           total: num($('total').value) ? money(Number(num($('total').value)) + Number(num($('travel').value))) : '', hours: num($('hours').value),
            second: num($('second').value), albums: money($('albums').value), deposit: money($('deposit').value) };
 }
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v && v[k] !== '') ? v[k] : m);
@@ -218,15 +230,15 @@ $('restore').onclick = () => { if (!edited() || confirm('לחזור לנוסח �
 ['hours', 'second', 'deposit'].forEach(k => $(k).addEventListener('change', () => { if (!edited()) loadClauses(null); }));
 
 // ---- new couple: a personal questionnaire link with her date and price
-$('o-total').addEventListener('blur', () => $('o-total').value = money($('o-total').value));
+['o-total', 'o-travel'].forEach(k => $(k).addEventListener('blur', () => $(k).value = money($(k).value)));
 $('o-make').onclick = () => {
   $('o-err').textContent = '';
-  const total = num($('o-total').value);
+  const total = num($('o-total').value), travel = num($('o-travel').value);
   if (!total) { $('o-err').textContent = 'חסר מחיר'; return; }
   $('o-make').disabled = true; $('o-make').textContent = 'יוצר...';
-  api('offer', { key: KEY, o: { date: $('o-date').value, total: total, name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
+  api('offer', { key: KEY, o: { date: $('o-date').value, total: total, travel: travel, name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
     $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג';
-    const url = r.url + ($('o-date').value ? '&d=' + $('o-date').value : '') + '&p=' + total;   // shown at once on the couple's page
+    const url = r.url + ($('o-date').value ? '&d=' + $('o-date').value : '') + '&p=' + total + (travel ? '&t=' + travel : '');   // shown at once on the couple's page
     const name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
     $('o-link').value = url; $('o-open').href = url; $('o-res').hidden = false;
     $('o-copy').onclick = () => copyText(url, $('o-copy'));
@@ -234,7 +246,7 @@ $('o-make').onclick = () => {
       'היי' + (name ? ' ' + name : '') + ', איזה כיף שסגרנו!\nהנה הקישור למילוי הפרטים. בסוף תקבלו מיד את החוזה לחתימה:\n' + url), '_blank');
   }).catch(e => { $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג'; $('o-err').textContent = 'שגיאה: ' + (e.message || e); });
 };
-$('o-new').onclick = () => { ['o-date', 'o-total', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
+$('o-new').onclick = () => { ['o-date', 'o-total', 'o-travel', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
 
 // ---- edit a contract that is not signed yet (the couple sees the new text at the same link)
 let EDIT_ID = '';
@@ -246,7 +258,10 @@ function startEdit(id) {
     $('couple').value = c.couple; $('prep').value = v.prep || ''; $('venue').value = v.venue || '';
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(v.date || '');
     $('date').value = m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '';
-    ['travel', 'total', 'hours', 'second', 'albums', 'deposit'].forEach(k => $(k).value = v[k] || '');
+    ['travel', 'hours', 'second', 'albums', 'deposit'].forEach(k => $(k).value = v[k] || '');
+    // older contracts have only the total: her price is the total without the travel
+    $('total').value = v.price || money(Math.max(0, Number(num(v.total)) - Number(num(v.travel))));
+    showSum();
     loadClauses(c.clauses || null);
     $('fromEv').innerHTML = 'עורכת את החוזה של <b>' + esc(c.couple) + '</b>. הזוג יראה את השינויים באותו קישור. ' +
       (c.comment ? '<br>ההערה שלהם: ' + esc(c.comment.split('\n').pop()) + ' ' : '') + '<a href="#" id="cancelEdit">ביטול העריכה</a>';
@@ -266,6 +281,8 @@ $('create').onclick = () => {
     $('create').disabled = true; $('create').textContent = 'שומר...';
     return api('update', { key: KEY, id: EDIT_ID, d: Object.assign({}, v, { clauses: edited() ? current() : null }) }).then(r => {
       $('create').disabled = false; stopEdit(); showResult(v.couple, r.url); $('r-title').textContent = 'החוזה של ' + v.couple + ' עודכן ✓'; loadList();
+      $('r-wa').textContent = 'שליחת החוזה המעודכן בוואטסאפ';
+      $('r-wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('היי ' + v.couple + ', עדכנתי את החוזה. אפשר לעבור עליו ולחתום כאן:\n' + r.url), '_blank');
     }).catch(e => { $('create').disabled = false; $('create').textContent = 'שמירת השינויים בחוזה'; $('err').textContent = 'שגיאה: ' + (e.message || e); });
   }
   const miss = [['couple', 'שם הזוג'], ['date', 'תאריך'], ['prep', 'מיקום התארגנות'], ['venue', 'מיקום האירוע'], ['total', 'סה"כ']]
@@ -282,7 +299,7 @@ $('create').onclick = () => {
   });
 };
 
-function waText(couple, url) { return 'היי ' + couple + '! 🤍\nמצורף החוזה לצילום החתונה שלכם. אפשר לקרוא ולחתום ישר מהטלפון:\n' + url; }
+function waText(couple, url) { return 'היי ' + couple + '!\nמצורף החוזה לצילום החתונה שלכם. אפשר לקרוא ולחתום ישר מהטלפון:\n' + url; }
 function openWa(couple, url, phone) { window.open('https://wa.me/' + (phone || '') + '?text=' + encodeURIComponent(waText(couple, url)), '_blank'); }
 function phoneWa(p) {
   let d = String(p || '').replace(/[^\d+]/g, '');
@@ -301,6 +318,7 @@ function showResult(couple, url) {
   $('r-copy').onclick = () => copyText(url, $('r-copy'));
   const phone = PHONE;
   $('r-wa').onclick = () => openWa(couple, url, phone);
+  $('r-wa').textContent = 'שליחה בוואטסאפ';
   $('result').classList.add('show'); $('result').scrollIntoView({ behavior: 'smooth' });
 }
 $('r-new').onclick = () => { resetForm(); clearEvent(); $('result').classList.remove('show'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -370,6 +388,7 @@ function renderList() {
 
 api('defaults', { key: KEY }).then(d => {
   D = d; resetForm(); loadEvent(); loadList(); setInterval(loadList, 60000);
+  const EQ = new URLSearchParams(location.search).get('edit'); if (EQ) startEdit(EQ);   // "עריכת החוזה" from the wedding card
 }).catch(e => {
   document.querySelector('.wrap').innerHTML = '<section class="card"><h2>אין גישה</h2><p class="muted">' +
     esc(e.message || e) + '. יש לפתוח את המסך דרך קיצור הדרך "מסך חוזים".</p></section>';
