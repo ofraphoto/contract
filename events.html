@@ -243,8 +243,10 @@ function postSteps(e) {
   let open = false;
   // weddings from before the Mac automation (no status from it) skip its steps
   if (!e.mac && (g || e.date < AUTO_START)) auto.length = 0;
+  // a taste was sent, so the photos are already off the cards and in Lightroom
+  const tasted = !!(t || m.taste);
   auto.forEach(([k, t]) => {
-    const done = !!w[k];
+    const done = !!w[k] || (tasted && (k === 'copied' || k === 'imported'));
     out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
     if (!done) open = true;
   });
