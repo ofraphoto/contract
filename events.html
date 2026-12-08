@@ -66,6 +66,7 @@
   .mynotes { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-top:4px; font-size:13px; }
   .mynote { background:#f7f3e8; border-radius:10px; padding:2px 8px; }
   .mynote .x { font-size:11px; color:var(--soft); padding:0 2px; }
+  .delev { margin-inline-start:auto; color:var(--soft) !important; opacity:.6; }
   .daylink:not(.has) { opacity:.75; font-weight:400; }
   .contacts .num { color:var(--soft); direction:ltr; unicode-bidi:isolate; }
   .linkbtn { font:inherit; font-size:12px; border:0; background:none; color:var(--accent); cursor:pointer; padding:0; text-decoration:underline dotted; }
@@ -343,7 +344,8 @@ function card(e, mode) {
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
   html += '<div class="mynotes">' + mine.map((t, k) => '<span class="mynote">📝 ' + esc(t) +
     ' <button class="linkbtn x" data-delnote="' + esc(e.id) + '" data-k="' + k + '" title="מחיקת ההערה">✕</button></span>').join('') +
-    '<button class="linkbtn" data-addnote="' + esc(e.id) + '">+ הערה</button></div>';
+    '<button class="linkbtn" data-addnote="' + esc(e.id) + '">+ הערה</button>' +
+    '<button class="linkbtn delev" data-delev="' + esc(e.id) + '" title="מחיקת החתונה מהיומן ומהמערכת">מחיקה</button></div>';
   if (f) {
     const ph = [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => phoneWa(x[1]));
     if (ph.length) html += '<div class="contacts">' + ph.map(([n, p]) =>
@@ -426,6 +428,16 @@ document.addEventListener('click', ev => {
   if (go) {
     const el = $('ev-' + go.dataset.go);
     if (el) { if (el.closest('details')) el.closest('details').open = true; el.scrollIntoView({ behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+    return;
+  }
+  const db = ev.target.closest('button[data-delev]');
+  if (db) {
+    const e = DATA.events.find(x => x.id === db.dataset.delev);
+    if (!confirm('למחוק את ' + displayName(e) + ' (' + e.date.split('-').reverse().join('.') + ')?\n\nזה מוחק את האירוע מהיומן, את השורה בגיליון התשובות, את החוזה (גם אם נחתם; ה-PDF נשאר בדרייב), את הלו"ז ואת הסימונים.\nאי אפשר לבטל.')) return;
+    db.disabled = true; db.textContent = 'מוחק…';
+    api('delevent', { key: KEY, eventId: e.id }).then(() => {
+      DATA.events = DATA.events.filter(x => x.id !== e.id); render(); toast('החתונה נמחקה');
+    }).catch(err => { db.disabled = false; db.textContent = 'מחיקה'; alert('לא נמחק: ' + (err.message || err)); });
     return;
   }
   const nb = ev.target.closest('button[data-addnote], button[data-delnote]');

@@ -40,6 +40,8 @@
   .terms li { margin: 2px 0; }
   .bank { background: var(--paper); border-radius: 12px; padding: 12px 16px; margin: 8px 0 12px; line-height: 1.8; }
   .bank b { font-weight: 600; }
+  .agreed { background: var(--paper); border-radius: 12px; padding: 12px 16px; font-size: 17px; }
+  .agreed b { font-family: var(--serif); font-size: 24px; font-weight: 500; color: var(--accent); }
   .sign { font-family: var(--serif); font-size: 22px; text-align: center; color: var(--accent); margin: 26px 0 0; }
   .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   button.primary { width: 100%; margin-top: 6px; border: 0; border-radius: 12px; padding: 15px; font: inherit; font-size: 17px;
@@ -96,6 +98,7 @@
 
     <section class="card terms">
       <h2>פרטי תשלום</h2>
+      <p class="agreed" id="agreed" hidden></p>
       <p>התשלום על פי החבילה שסוכמה בינינו בהתקשרות/התכתבות הטלפונית.</p>
       <p><b>מועד התשלום:</b></p>
       <ul>
@@ -133,6 +136,18 @@
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
 const form = document.getElementById('f');
+const O = new URLSearchParams(location.search).get('o') || '';       // a personal link with her date and price
+if (O) {
+  document.getElementById('send').textContent = 'שליחה והמשך לחוזה';
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'offerview', o: O }) }).then(r => r.json()).then(j => {
+      if (j.error) throw new Error(j.error);
+      const o = j.result;
+      if (o.contract) { location.replace(o.contract); return; }        // already filled: straight to the contract
+      if (o.date && !form.elements.date.value) form.elements.date.value = o.date;
+      if (o.total) { const a = document.getElementById('agreed'); a.innerHTML = 'המחיר שסיכמנו: <b>' + o.total + ' ₪</b>'; a.hidden = false; }
+    }).catch(e => { document.getElementById('err').textContent = e.message || e; });
+}
 const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את שם הכלה', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };
 function check() {
   let ok = true;
@@ -150,9 +165,10 @@ form.addEventListener('submit', ev => {
   const d = {}; ['date', 'venue', 'prep', 'bride', 'groom', 'receipt', 'email', 'phoneBride', 'phoneGroom'].forEach(k => d[k] = form.elements[k].value.trim());
   const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'שולח…';
   fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'book', d: d, hp: form.elements.website.value }) })
+    body: JSON.stringify({ action: 'book', d: d, hp: form.elements.website.value, o: O }) })
     .then(r => r.json()).then(j => {
       if (j.error) throw new Error(j.error);
+      if (j.result && j.result.contract) { btn.textContent = 'פותח את החוזה…'; location.href = j.result.contract; return; }
       form.hidden = true; document.getElementById('done').hidden = false; scrollTo(0, 0);
     }).catch(e => {
       btn.disabled = false; btn.textContent = 'שליחה';

@@ -64,8 +64,30 @@
 <body>
 <div class="wrap">
   <nav><a id="nav-home">בית</a><a id="nav-ev">ניהול אירועים</a><a class="on">חוזים</a></nav>
-  <h1>יצירת חוזה חדש</h1>
-  <p class="sub">ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
+  <h1>זוג חדש</h1>
+  <p class="sub">ממלאים תאריך ומחיר, והזוג מקבל קישור אישי לשאלון. כשהם שולחים אותו, החוזה נפתח להם מיד לחתימה.</p>
+
+  <section class="card">
+    <div class="grid">
+      <label>תאריך האירוע<input id="o-date" type="date"></label>
+      <label>המחיר שסוכם (₪)<input id="o-total" inputmode="numeric"></label>
+      <label>שם הכלה (בשבילך, לא חובה)<input id="o-name"></label>
+      <label>טלפון הכלה (לוואטסאפ)<input id="o-phone" inputmode="tel" dir="ltr"></label>
+    </div>
+    <button class="primary" id="o-make">יצירת קישור אישי לזוג</button>
+    <div class="err" id="o-err"></div>
+    <div id="o-res" hidden>
+      <div class="linkbox"><input id="o-link" readonly><button class="ghost" id="o-copy" type="button">העתקה</button></div>
+      <div class="row-acts">
+        <button class="wa" id="o-wa" type="button">שליחה לכלה בוואטסאפ</button>
+        <a class="ghost" id="o-open" target="_blank" style="text-decoration:none;padding:9px 14px">איך הזוג רואה את זה</a>
+        <button class="ghost" id="o-new" type="button">זוג חדש נוסף</button>
+      </div>
+    </div>
+  </section>
+
+  <h1 style="margin-top:30px">יצירת חוזה ידנית</h1>
+  <p class="sub">כשצריך חוזה בלי השאלון: ממלאים את פרטי הזוג, ומקבלים קישור אישי לחתימה.</p>
 
   <section class="card">
     <div class="from-ev" id="fromEv" hidden></div>
@@ -192,6 +214,24 @@ $('restore').onclick = () => { if (!edited() || confirm('לחזור לנוסח �
 // values typed above flow into the clauses as long as they were not edited by hand
 ['hours', 'second', 'deposit'].forEach(k => $(k).addEventListener('change', () => { if (!edited()) loadClauses(null); }));
 
+// ---- new couple: a personal questionnaire link with her date and price
+$('o-total').addEventListener('blur', () => $('o-total').value = money($('o-total').value));
+$('o-make').onclick = () => {
+  $('o-err').textContent = '';
+  const total = num($('o-total').value);
+  if (!total) { $('o-err').textContent = 'חסר מחיר'; return; }
+  $('o-make').disabled = true; $('o-make').textContent = 'יוצר...';
+  api('offer', { key: KEY, o: { date: $('o-date').value, total: total, name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
+    $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג';
+    const url = r.url, name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
+    $('o-link').value = url; $('o-open').href = url; $('o-res').hidden = false;
+    $('o-copy').onclick = () => copyText(url, $('o-copy'));
+    $('o-wa').onclick = () => window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(
+      'היי' + (name ? ' ' + name : '') + ', איזה כיף שסגרנו!\nהנה הקישור למילוי הפרטים. בסוף תקבלו מיד את החוזה לחתימה:\n' + url), '_blank');
+  }).catch(e => { $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג'; $('o-err').textContent = 'שגיאה: ' + (e.message || e); });
+};
+$('o-new').onclick = () => { ['o-date', 'o-total', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
+
 // ---- create
 $('create').onclick = () => {
   const v = values(); $('err').textContent = '';
@@ -275,15 +315,17 @@ function renderList() {
       '<td><div class="row-acts" style="margin:0">' +
         (r.status === 'signed'
           ? '<a class="ghost" style="text-decoration:none" target="_blank" href="' + esc(r.pdfUrl) + '">PDF חתום</a>'
-          : '<button class="ghost" data-i="' + i + '" data-a="copy">קישור</button><button class="ghost" data-i="' + i + '" data-a="wa">וואטסאפ</button>' +
-            '<button class="ghost danger" data-i="' + i + '" data-a="del">מחיקה</button>') +
+          : '<button class="ghost" data-i="' + i + '" data-a="copy">קישור</button><button class="ghost" data-i="' + i + '" data-a="wa">וואטסאפ</button>') +
+        '<button class="ghost danger" data-i="' + i + '" data-a="del">מחיקה</button>' +
       '</div></td></tr>').join('') + '</tbody></table>';
   $('list').querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     const r = rows[+b.dataset.i];
     if (b.dataset.a === 'copy') copyText(r.url, b);
     if (b.dataset.a === 'wa') openWa(r.couple, r.url);
-    if (b.dataset.a === 'del' && confirm('למחוק את החוזה של ' + r.couple + '? הקישור יפסיק לעבוד.'))
-      api('delete', { key: KEY, id: r.id }).then(loadList).catch(e => alert(e.message || e));
+    if (b.dataset.a === 'del' && confirm(r.status === 'signed'
+        ? 'החוזה של ' + r.couple + ' חתום. למחוק אותו מהרשימה? (ה-PDF החתום נשאר בדרייב)'
+        : 'למחוק את החוזה של ' + r.couple + '? הקישור יפסיק לעבוד.'))
+      api('delete', { key: KEY, id: r.id, force: r.status === 'signed' }).then(loadList).catch(e => alert(e.message || e));
   });
 }
 
