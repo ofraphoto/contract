@@ -152,6 +152,7 @@ const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 
                 receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
 const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
+const COPIED_UNTIL = '2026-12-08';                  // she confirmed: the cards of every wedding until this day were copied
 // the couple's names from the booking form (the calendar title is often short, e.g. "מוריה")
 function displayName(e) {
   const f = e.form;
@@ -246,7 +247,7 @@ function postSteps(e) {
   // a taste was sent, so the photos are already off the cards and in Lightroom
   const tasted = !!(t || m.taste);
   auto.forEach(([k, t]) => {
-    const done = !!w[k] || (tasted && (k === 'copied' || k === 'imported'));
+    const done = !!w[k] || (tasted && (k === 'copied' || k === 'imported')) || (k === 'copied' && e.date <= COPIED_UNTIL);
     out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
     if (!done) open = true;
   });
@@ -303,7 +304,7 @@ function issues(e) {
     if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
     else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
     // only weddings the Mac automation follows, and only while there is no taste or gallery yet
-    if (!e.mac && !e.taste && !m.taste && !e.gallery && e.date >= AUTO_START && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
+    if (!e.mac && !e.taste && !m.taste && !e.gallery && e.date >= AUTO_START && e.date > COPIED_UNTIL && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
     if (!m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
     if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
