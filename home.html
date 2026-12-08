@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="עפרה צלמת">
-<title>עפרה צלמת · המערכת שלי</title>
+<meta name="apple-mobile-web-app-title" content="עֹפרה צלמת">
+<title>עֹפרה צלמת · המערכת שלי</title>
 <base target="_top">
 <style>
   :root { --paper:#fbf8f3; --card:#fff; --ink:#2a2522; --soft:#6f665e; --line:#e9e1d6; --accent:#a0785a; --accent-soft:#f4ece3;
@@ -74,7 +74,7 @@
 <div class="wrap">
   <nav><a class="on" id="nav-home">בית</a><a id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
 
-  <h1 class="hello" id="hello">שלום עפרה</h1>
+  <h1 class="hello" id="hello">שלום עֹפרה</h1>
   <p class="date" id="date"></p>
 
   <div class="next" id="next" hidden></div>
@@ -128,7 +128,7 @@ document.querySelectorAll('[data-go]').forEach(a => a.href = PAGES[a.dataset.go]
 
 // greeting + date
 const h = new Date().getHours();
-$('hello').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב') + ', עפרה';
+$('hello').textContent = (h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב') + ', עֹפרה';
 $('date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 // a short summary from the events screen's data (the same rules, kept simple here)

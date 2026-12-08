@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>לו"ז יום החתונה · עפרה צלמת</title>
+<title>לו"ז יום החתונה · עֹפרה צלמת</title>
 <base target="_top">
 <style>
   :root { --paper:#f4f3ef; --card:#fff; --ink:#2f3a33; --soft:#7c857e; --line:#e3e6e0; --accent:#5f7a65; --accent-soft:#e6ede5; --err:#c0614d;
@@ -108,7 +108,7 @@ function normTime(v) {
 // her usual day: what happens and how long it usually takes (minutes); the next line starts when this one ends.
 // Only a starting point: every time can be changed per wedding.
 const TEMPLATE = [
-  ['עפרה מגיעה לכלה', 10, 'prep'], ['צילומי התארגנות', 90, 'prep'], ['נסיעה לצילומים', 30], ['צילומי חתן', 30], ['צילומי כלה', 60],
+  ['עֹפרה מגיעה לכלה', 10, 'prep'], ['צילומי התארגנות', 90, 'prep'], ['נסיעה לצילומים', 30], ['צילומי חתן', 30], ['צילומי כלה', 60],
   ['נסיעה לאולם', 30], ['צילומי משפחת החתן', 30, 'venue'], ['צילומי משפחת הכלה', 30, 'venue'], ['קבלת פנים', 60, 'venue'],
   ['כיסא כלה', 15, 'venue'], ['חופה', 60, 'venue'], ['צילומי זוגיות', 20, 'venue'], ['מנה ראשונה', 40, 'venue'], ['סבב ריקודים ראשון', 60, 'venue'],
   ['מנה שניה', 40, 'venue'], ['סבב ריקודים שני', 60, 'venue']
@@ -326,7 +326,7 @@ function shared(token) {
       (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
       '</div></section>';
     if (d.note) h += '<section class="card"><b>הערות</b><div class="n">' + esc(d.note) + '</div></section>';
-    h += '<p class="foot">' + (d.forCouple ? 'השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור 💛' : '') + '<br>עפרה צלמת</p>';
+    h += '<p class="foot">' + (d.forCouple ? 'השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור 💛' : '') + '<br>עֹפרה צלמת</p>';
     app.innerHTML = h;
   }).catch(e => { app.innerHTML = '<p style="text-align:center;padding:40px">' + esc(e.message || e) + '</p>'; });
 }
