@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>סגירת הזמנת צילום חתונה · עפרה צלמת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500&family=Assistant:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --paper: #fbf8f3; --card: #ffffff; --ink: #2a2522; --soft: #6f665e; --line: #e9e1d6;
+    --accent: #a0785a; --accent-ink: #ffffff; --ok: #4f7a5f; --err: #b4533f;
+    --serif: "Frank Ruhl Libre", "David Libre", "David", "Times New Roman", serif;
+    --sans: "Assistant", -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.7 var(--sans); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 18px 60px; }
+  header.hero { text-align: center; padding: 18px 0 18px; }
+  .logo { width: 140px; height: auto; display: block; margin: 0 auto 14px; }
+  .eyebrow { letter-spacing: .18em; font-size: 12px; color: var(--accent); }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1.25; margin: 6px 0 4px; }
+  .intro { color: var(--soft); max-width: 460px; margin: 10px auto 0; font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 16px; margin: 16px 0; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .grid .wide { grid-column: span 2; }
+  label.f { display: block; font-size: 14px; color: var(--soft); margin-bottom: 8px; }
+  label.f .req { color: var(--accent); }
+  label.f input { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 16px; color: var(--ink);
+                  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  label.f input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  .bad input { border-color: var(--err); }
+  .hint { font-size: 12px; color: var(--err); min-height: 14px; display: block; }
+  .terms p { margin: 0 0 10px; }
+  .terms ul { margin: 4px 0 10px; padding-right: 18px; }
+  .terms li { margin: 2px 0; }
+  .bank { background: var(--paper); border-radius: 12px; padding: 12px 16px; margin: 8px 0 12px; line-height: 1.8; }
+  .bank b { font-weight: 600; }
+  .sign { font-family: var(--serif); font-size: 22px; text-align: center; color: var(--accent); margin: 26px 0 0; }
+  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  button.primary { width: 100%; margin-top: 6px; border: 0; border-radius: 12px; padding: 15px; font: inherit; font-size: 17px;
+                   font-weight: 600; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: wait; }
+  .err { color: var(--err); font-size: 14px; text-align: center; min-height: 20px; margin-top: 8px; }
+  .done { text-align: center; padding: 40px 10px; }
+  .done h2 { font-size: 28px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 27px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid .wide { grid-column: auto; }
+    .card { padding: 18px 16px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <img class="logo" alt="עפרה צלמת" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAAD6BAMAAABt4NfHAAAAMFBMVEUCAgErJiMqJCIqJSJhAQBiYgBfX1//AAACaAIEBFX//wAAampcAFwA/wD///8AAP9/0hS1AAAAEHRSTlMB6V6fAgICAQIDAQICAQEBtVgZ9gAAFBVJREFUeNrtXUts5Mh5/ljF1suWmmwm8Mx4VyqSC3jtADN8OEBycRgndi45NOBzYJ1yDHQwkFOQzQu5LpBrAuwl5wyQW04KBgZ8yGh6k0M2gKXlaJGMvIm6KU121TPqJn3gm6wqdkut2SCYOsxIajZ//n/970cReLv+z6/17P/eV/kQwfJfUW4Ky1K0EwCEnYc3+v6NANtafBqT2AIQhyAsOXoTgIkLnJ/u5nha/RCAeYT1V3e5k8QBaT+KreuGdZc8RGxda/5NTYnv6gYDhneDL3F1Jv7c1b1l2HuJPTYjsh3mD3FY+2jtNQB7XHy+UjK7upESlqsx1ACAqTsrhroGqutedV8t2x30QCzfYsj2VgXoYNWkJv0KGS1lDMBKjkAfhgA5Dw6Xx4UuCNc8iXLtgekVrPjsxQsgOZt+8772wnk9uSM5Mgc5iYmuezYDgF5Fdmy/wu5shXANHGQQdKMlxwEA4nsFPHtlkGnBVq4rVFC+bmQAicFWDdeX3dHWc2FSViRVmXImXqfR0gf5DyvcZ6IPFr/GHKxQcXmL7EqmZUjbmCxt81POXQRfADCz65TbEptm0uPWpYgKuUfRHZXzBSHn8FeP7GyncE//t24hFRFCifb8HQB4tnsrYptaZmobcGziDfe53xjCTC8mtxEpYmQbx1o7L7lvJ5W7Sf1oGwBItNe075oavxRyz7Pd2wpTZl3d1n2Gfg/wJV7QLTVXSmFXzxy6il0YSDkbZAFhkpBaUUIAStjHrP7BjMRgmF8IIceXNwlq6ghzH546oAjIYAUWQITwcE/hOY5RDw7iCw93sIjOgHWic7mOAQMAJrsDwMpABWA6Ig/RBoCBunK4QxcBwEcYNtCjbAgoTF3xHq+9fI5DYC/hfqoB14n2GGpizG6sJPh/nuNqCoDy3dbXV0ByfR3H+Lw/XS3GJIoAKO9yoxUyB4AxAzA3buuyc82S4K6KU9jkLYmxuIl9StWGyOgqqV7SegCGtpi9zJvIEgB4MncISF1sIpblVJuThfY4U7HaLgA6Ftywn/53kurlUyHgP6CQ0I2LsIGeEGEVCzs1KTM4i2BMLMuyPZbgGhDkkGZkYRSSzxAA9K+6ed7e+/zeFFcRu/7OCzHnrTup4SBJF+R77F9inB1HXbzse7lPa9mu0OhRtojbVHHatE4fmlWE2BSGDkqhSLppbjqQOkkAYHs58+jps9qCcLOUXGchty1QZNetEZYLEzWAfUUDaJfrtEA2TwewqKuiaADcDuWwqDY2HQDuYi6YzqASQ5qFDrAPapRs1qEDFe1gIT0NNcVaqutsgy1iBoiOQOXRui0SiYIZWAG4RW4F6BPL7Z+HiLt3O2bO4SzeW2CbiEYemJvRWfEchpnpEvV7P3wK7F9OMOu/jv8dAL753xnsy73gEz7kX7y+AjbZ2QK0IZZl6n6Jg21YVax92/VYygFDWj6u+H5b3FQjrQWfV/sjsvHlZKJ/47J/fZX9eXI1GDx48GCzf5lY+gCTVycvIgAh8POYZdrzx9ciFftbvzCcMNmaz8WA7clONAK+dRacIpycPbDWUx0bhJMXm9PNza1Na3NzPXlwAqjfCwEgJns/S7872hDp4/C+thFi4wsxjTNFrRcJCJKntdZq19U42atbQGHMaTqBVNKzyxRNbSbUgj/Jfvh+FULgd28y9Fwp8ZeDHwDAn2kAXLYPAAHxWSsrXooXqblV4jjKzBVSp4or4wfSMixqERYTFwAt1Js48U21DG2RR5MG86gxfzsh+iO2kYI1WNU2q0L1qcLgJQkKzZXFIqcAdndLxTNpZtYeYwpEpn5xHgJI8r2bJaJdnGEXQBTKVSaNfd+PaJl8jp/tGdYh8Ic5c8cAsX5nsH2S/1bIjTD+GzEgbOYzaltDzJ3n2gnR+0pUqRfaiFAWJOhe/7Qfh1BTElknBXeOhLbsECDaWKItLaawTDKIqbPiIS1X9y3LZgAst77rltrN1mBS7oLFUt7KdEGRdF4HQCzf93mBgV3+tCW880CV+fUMQGAAUJxhJktcbbQW8FWuLcl7MZlqQ+4dmYslyjIHjXULMszvBqk0y3N5boWQrCu0LsWXdnhxA5k4xXEmytk6FntVxNVQFeTOcp4pARyAAZhDzVl1/9hgaAfAPwDIo+fjmiAHsYQ2EYCxVFOzVo7S9gBVDerPBttwmlJkd6HNJD6X+QnI3taD+5v9wq5Ptqz1cRxifZ7pJy0iFts4OcPwEwD7n+eux0BSXyQJQCaSaqr7DMGTOWBrmBQqiTxSojgstvaE7CrjUj+an+YYv3soZtq5lBiuYwCw/zptB8h3dx+wfF/XfcvyfV/XDQfV4nXBM76kBYayQNwh89j1MKhsGqkV9Ijt6wazWcuFNhdQmVLPnxgsFXKnGS432JoGAScF1JNGwRLHCH6boWFXhX4/1Vbqb7OGKxTUPROhRhQQmiEAZUNuwbpBtmH6HBYArNHMf5TrYl0eL6aiFlTiRJ62dnpQyxpJ5vwNTSa5dWAyeRVCBQ74eYLqptSKnPn2GTXfjoeSRJmbeeTHZJApQGyfZZ1k6fapVOvVsoKcjFc97qxx7OA502NyYrAT7yjzbYaPid0/ArZ+f+dv8ZP/+QgAm5hIngLVbqaZwkZFu9OYZ+zFLRsq4BoeyaIXY1DteSidP0Z1XbeqOWQNAA5LW+oRgWEUYTyD/+n4HAkAxE8Ji7KWreDwmJi6AcQgwIkziT/r1yLvEaB+X1PzXL3YSml8I0G8ybv/CbKWptyTiZIF0yGCTydnm9PploLkaPpiEiXkurg7iadTIMa3/iv9vaesX3ISfnR92pvfO+On9Rg0gGTxWqZaMxH5abXtJ6ja9I1U0/mFBHpc7iUDYfLVSjVqKQwqgNILGNZvs1Ze5QCAFtSKcHzV5clUeV0KRXrQZqXld2obZoCfhDKagIlAstI1f8l/yuMBqN8vQ5d+fgdzG+DmdON1cew0Q9SK/48vfNZUZmoP+Nh/mMU4BxZgZlHejPZFEZT+ShJdUcYJ3bNUatBsZ9NyEg1QRN2pFhMmIgc9PsY9bhLxeGJ4QLVHj/i+O5kYXhrZbuzAPM8+2dtRASYUZHYtyYmav8JhJd/3GAE+AADLz/wDO28lCryaeWDChi5fmlJ8h4P0s0li9A3/H3EAS588PQKGwPHFc9/zgN5hjuLDKMCGpNoTy7LAYntuWe2EpedqFYdKy3aYAzsgwIYrC4ZMZ7meZre0yKkbIWAtWg/K6qSOFwNYs28fa4X19sLMUSeCIDiS7rG4VMMzqGpsQ8EQwBo5LhQKB+kE+FAa3y1biFQV0NT7yyJlKq5HmvKwLehKhdVWjzqZQrcLCKoIMJNm6MWAeWX563mYsUaqRcI+/7qWjSMtp+BQkp6xbN+zGihZtSiUyVgzfMwHvMsQhJoQsO3rQHKhe3WUsnwYi6rF3bbb81PJUymy5AyptLkSTn3al3jVmT0WyjE0gAhsF3k0eRoCGKX1ZdYi46d5cZnPI3ud5R8mKGlMxmV+fq7V28i0QvvMWHjI5f8wjfr46y80YUDZdGeqiW/iVCJgkV81aJK65XXfh6ipXNQgSbRKos2RxKniPSZA/A0B4NcNb6yZmwwPAYDyNW6vyIVznT2yjK78+LKMJQCwHQAIWMhllGvEAIHA9ZklywCO9/K7MwKg/yWQu5tq29IouaWQqEy1II8ayOL4f41qqfkZADyJ0x+5oqHMZ7JMBVu4ty63J8wumErhhWe5Xqk7sC1HIGx0hYi9g+eZdq3onKyjrR1LxCyUmbpKmm//YxLuKZMT2S43Ta+aZMSMObx9ABSxezu1VzHktNP5Ws8uoTQP3Uxh6lphTXeutoUjBsS/KRDUNsbzXDDZLFUxWZr0oPXMAQOgRdJ0U84CQaoV12TeX4ohJQ7gAEGxtRqXlpLmDsqqdo1qIJ50eCq9lrLvpsJgiHfJUJsFoBqpk189qDDbXGfxhc8eiwHPaaoWfg4CQMlyw/ttJiKYyTuDHOADo2xkNyoNQFwXiqaGyQNhlZjR4RZZqKySy+qdFVSr5HD5cdgaenC8r9O0uJRazL/j9h7K6z8cL5u4vpwroNmg5caajFuVDpQuwBW1oxINPYAaDt9Zzgy8Q2EVnGU7AgXRiMraW17RkbPYxDUwnwCY8Q3GRZqW3SHbsC3bgTUfca4LgUAbyRLarL4XvfIXSbRtU4vB9l3fZ3jMz/6vA3rQ0VZY87qCosRBPMb14ogDhRjy3i862MDI6HXVDgy+3SC+zwVtM8o0OqhMJPNri4bE3PZAgINdNajSIIcUP40MnWHWhH1s7GqRM16r55Fr4s5YZ+nJaMmDXzWgGdaNMMx15B1lH+mdNQu4aFZ6lYYjbvttjcKkdUWVGB909tsr7zVrNa2cBrFdw9ctWAAsy9edznCeasDQRec1DTPicEJcYvu+zojv2x4BfEc675m2R8p7btLuOpfJeiA5bG0TRyqkLFgr8uAQtyI1GjhpR8aJalDkXa4uoHaaCPO9hh1RO/pNAxtQmNdV31M63OYg/DowVyoodVjw3pNt9BTtQkbpGIATLjLjZDqL95vaSO2TtHCowljvCBTmCYYIa483l9J6GwBoIpFSJ8SMzl91AA60b0dQ6gjI6EhGRRuHaJ0u1rWhaFhrVF1lZWcGAPtKl2roboFVCVFfQ6tRN5aYvBAA/l7WlrzLsMhK27qbFdGuBmniiNuJjUXP7XAdgOotByGQfmnQKrYvP/ltagDqo8tr8pFnYN+mtx6/xRMDQT4byk0v8brIKFYwcawzzmgXb3C88nSE+beGOzQ1XlcC1VmjeaXSvqnKdddiq/cjg1vppzorW21+txkLOZQFK6B1wBujozWOs/3GYLB2+5m2+9rP8ONXrfp28nr6a/df5B2NG/UZnSiRTM9gmTErblcFoYav67rh+qzuDfT4bUQSMnAckt48SYcHOGkPnPd1Hck4hDo7rOUMuTefs9FSKJtMUHNTxQzk33AcuE1rOliSWYaC0TgsO1u+3Nw0+fXO/sBF9fVyKO8PVnF6VKoc3KUe2MSBKOReQnu5bGmUFYesYFCUDoKWcezwIIjG3VLvJgPm1FhG/xo8dUGXnTG/vAQw342WADyOdYH3e5OZ+mUEymknMcUCJYxPLi8BxNESNid+OW8R1g2XFykXgLqUSCnVfMN+Vxm8o4lzmVMKiFOM2RMvzUHc5ACDuJ/+uzjKR4qxN0tR3BsDmO0tz1qVfLexxDfygdbUDaQ39TzTRA31bnpSjJQ/ZBrtUrkCkGz1F5XmXhY0OjtnAOj0xs5Qljfzlz9jCksqXL6ipcvdITsiRrlNbEHTTCZZDq5TOT/lpstaWvPk3vcKj29a8OiDbHv0Nwu3OBLn9kd05ZwVkEXODVQG2AdA3NsTuqCZuwC3sOwZXWMFxFOMvBdTVnRTq2fPuas4kWy92DbiyhnG9OqCvAKG8TpcVRWAaVThBis6Bm1QxHd/ozNOAvlDWy/SM/btj0FrHurWA0B1jqBUT3hsHwF4m0McSV8ZF27G+PmgX/SLWYB+ArIdZj309picr/z0yLw/nzwKAVIZqS9PoFU082i1J4SSR2H1loT1SRwCFpKo0rJhj/dGK1eGpu6hHLNDvcUjZT1Xd7DyQ5UOYOo1DfKXQT7Rh0U0zG0O3KU7kBy3ao+VnRB3sYYgrq6L0qmrP4i12TxfBR0UvLZcF9pNzjamD0OY40oTFGE6bnCq8g1Oc7b0EwBWGFsnDKGFZBwCUGdv4BhpAlM7AQjDM3byBt0bFd3tz3e2/rg9mvN2vV1v19v1dr1db9f/v7Vc/WYF597m65EWfDUI35GjTroTstGqQBnLAL5eHY5J7Cy1x7ibF9d0+8RsVa9sUMiohfH+rd+qsybFIQCA+Lx176/JblmvLHwEbHAgbKJ+hldr1okfO9FHUWXujzwcgThF/OdeAMVZM95/fMFv3/Wi8qLgs6T8BcSpfAT7OOv/TYsh0+l0+rX8QD/y+lrpR8Wv98+m01fvZ00h00EERq5acF/+6XT6ausqby6bTl/dK6RwWvk+2L2zw9H1VbrHH2kAEGvFOUrvPATi94JKj9ppXrN5CUSczsCHAJD9XaUAcNmrttA+z1k5/AxBGDspxo8fTPXNrSt6lc3Xrl9PTEy//AQA1ucPNjc3pxmSybcn7//GxfTe+81kx2Bzc/NeNJ0CQKzc39y6whdBetHWPV25F6Uox0Nlci+6Xo+mlePdTb18mY4DuNXTuE2jTC6qIiVae5dD5fUKBoDiI6o769C1lNQzWj+kKsIIGFV6JNUCwVhLZtm4ZmvFGuEE/CpNUBnLmSN8BZbLcdxogyWASuJXnPnfH4ZgyiLaLi5HHlpJ/GFUU5lJOdKdtGeIs/Gjf1IQxfPldEsdckQ6dHVSy3Al+bzkHzHiaN2DnFUU6y9NCRVEWgG4g3iPS/n5MEqehxzG+g4WOnAFQIxDMClIxiXXKXY51+6FsgdvGYeIr9mZrMs3QbjcFj9rfp85/9xvncGW4ac2DJRWYv97jK7dwjb2YmiPES7qCIQlsa5G8YPg5m+tuwYLCclJTjKKazk7zIC4whZ/rpS27VBBdLgM4ObFI6IkGWDClFmDrYhFcrMaEusfdq/LIzJ2NbqQ15A99gGxLItE1ddF7MZBCjg/bCkf2AuBR5N+nrdjjyanOaXpZDK5iOJlEP5wbzKZ9EsRIWYcRYcAASgwr2cmI4QAyY8bCMl2/RC/Nl9okhpXVHa8A0Tvj9MJexVILDwF1Hgvm5gl5hGxgPl5dv6FeZQ7SxqxgOKTKuB/i4DgybuVc6qKmo0FlPnsBCDbo7t8naJoqNSwytv13gDcYUUbvtEs89v1Fa5fAvp8ex301aSpAAAAAElFTkSuQmCC">
+    <div class="eyebrow">עפרה · צלמת</div>
+    <h1>סגירת הזמנת צילום חתונה</h1>
+    <p class="intro">כמה פרטים קטנים כדי שנוכל לסגור את התאריך שלכם. זה לוקח דקה או שתיים.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <section class="card">
+      <h2>האירוע</h2>
+      <div class="grid">
+        <label class="f wide">תאריך האירוע<input type="date" name="date"><span class="hint"></span></label>
+        <label class="f">מיקום האירוע <span class="req">*</span><input name="venue" required autocomplete="off"><span class="hint"></span></label>
+        <label class="f">מיקום ההתארגנות<input name="prep" autocomplete="off"><span class="hint"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>הזוג</h2>
+      <div class="grid">
+        <label class="f">שם מלא של הכלה <span class="req">*</span><input name="bride" required autocomplete="off"><span class="hint"></span></label>
+        <label class="f">שם מלא של החתן<input name="groom" autocomplete="off"><span class="hint"></span></label>
+        <label class="f">טלפון של הכלה <span class="req">*</span><input name="phoneBride" type="tel" inputmode="tel" required dir="ltr"><span class="hint"></span></label>
+        <label class="f">טלפון של החתן <span class="req">*</span><input name="phoneGroom" type="tel" inputmode="tel" required dir="ltr"><span class="hint"></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>פרטים לקבלה</h2>
+      <div class="grid">
+        <label class="f wide">על שם מי לרשום את הקבלה? (כולל ח.פ. אם צריך)<input name="receipt" autocomplete="off"><span class="hint"></span></label>
+        <label class="f wide">כתובת מייל לשליחת הקבלה<input name="email" type="email" inputmode="email" dir="ltr"><span class="hint"></span></label>
+      </div>
+    </section>
+
+    <section class="card terms">
+      <h2>פרטי תשלום</h2>
+      <p>התשלום על פי החבילה שסוכמה בינינו בהתקשרות/התכתבות הטלפונית.</p>
+      <p><b>מועד התשלום:</b></p>
+      <ul>
+        <li>יש לשלם מקדמה בסך 1,000 ש״ח בהעברה בנקאית.</li>
+      </ul>
+      <div class="bank">
+        <b>פרטי חשבון בנק:</b><br>
+        בנק לאומי (10)<br>
+        סניף 998<br>
+        חשבון 2624955<br>
+        ע"ש עפרה קשתיאל
+      </div>
+      <p>יש לשלוח צילום מסך לאישור.<br>עד שהמקדמה לא הועברה, אין סגירה סופית של החוזה.</p>
+      <ul>
+        <li>יתרת התשלום מיד בתום האירוע (עריכת התמונות תחל רק לאחר שהתשלום הועבר).</li>
+        <li>אופן התשלום: מזומן / העברה בנקאית. יש לשלוח צילום מסך לאישור.</li>
+        <li>התשלום לאלבומים יבוצע בנפרד, אחרי בחירת התמונות ולפני תחילת העיצוב.</li>
+      </ul>
+    </section>
+
+    <div class="hp" aria-hidden="true"><label>אל תמלאו<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="primary" id="send" type="submit">שליחה</button>
+    <div class="err" id="err"></div>
+    <p class="sign">ניפגש בשמחות!<br>עפרה</p>
+  </form>
+
+  <section class="card done" id="done" hidden>
+    <h2>תודה, קיבלתי!</h2>
+    <p>הפרטים הגיעו אליי. בקרוב אשלח לכם את החוזה לחתימה.</p>
+    <p class="muted">ואל תשכחו להעביר את המקדמה ולשלוח לי צילום מסך.</p>
+    <p class="sign">ניפגש בשמחות!<br>עפרה</p>
+  </section>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
+const form = document.getElementById('f');
+const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את שם הכלה', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };
+function check() {
+  let ok = true;
+  form.querySelectorAll('label.f').forEach(l => { l.classList.remove('bad'); l.querySelector('.hint').textContent = ''; });
+  const bad = (name, msg) => { const l = form.elements[name].closest('label'); l.classList.add('bad'); l.querySelector('.hint').textContent = msg; if (ok) form.elements[name].focus(); ok = false; };
+  Object.keys(REQ).forEach(k => { if (!form.elements[k].value.trim()) bad(k, REQ[k]); });
+  ['phoneBride', 'phoneGroom'].forEach(k => { const v = form.elements[k].value.replace(/[^\d]/g, ''); if (form.elements[k].value.trim() && v.length < 9) bad(k, 'מספר הטלפון לא נראה שלם'); });
+  const em = form.elements.email.value.trim(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) bad('email', 'כתובת המייל לא נראית תקינה');
+  return ok;
+}
+form.addEventListener('submit', ev => {
+  ev.preventDefault();
+  document.getElementById('err').textContent = '';
+  if (!check()) return;
+  const d = {}; ['date', 'venue', 'prep', 'bride', 'groom', 'receipt', 'email', 'phoneBride', 'phoneGroom'].forEach(k => d[k] = form.elements[k].value.trim());
+  const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'שולח…';
+  fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'book', d: d, hp: form.elements.website.value }) })
+    .then(r => r.json()).then(j => {
+      if (j.error) throw new Error(j.error);
+      form.hidden = true; document.getElementById('done').hidden = false; scrollTo(0, 0);
+    }).catch(e => {
+      btn.disabled = false; btn.textContent = 'שליחה';
+      document.getElementById('err').textContent = 'משהו לא עבד: ' + (e.message || e) + '. אפשר לנסות שוב, ואם זה לא מסתדר לכתוב לי.';
+    });
+});
+</script>
+</body>
+</html>

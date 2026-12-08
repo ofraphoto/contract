@@ -282,13 +282,13 @@ function editor(eventId) {
     const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d[\d,.]*\s*₪?\s*$/, '');
     const rows = ((S && S.rows) || []).filter(r => r.t || r.what);
     const L = [];
-    if (forCouple) L.push('היי ' + (first(f.bride) || '') + ' 💛', 'הנה הלו"ז שבנינו ליום שלכם, ' + niceDate(D.date) + ':', '');
-    else L.push('היי' + (sec ? ' ' + first(sec) : '') + ' 😊', 'הלו"ז והפרטים לחתונה של *' + couple + '*, ' + niceDate(D.date) + ':', '');
+    if (forCouple) L.push('היי ' + (first(f.bride) || '') + ',', 'הנה הלו"ז שבנינו ליום שלכם, ' + niceDate(D.date) + ':', '');
+    else L.push('היי' + (sec ? ' ' + first(sec) : '') + ',', 'הלו"ז והפרטים לחתונה של *' + couple + '*, ' + niceDate(D.date) + ':', '');
     if (!forCouple) {
       const venue = f.venue || D.venue;
-      if (f.prep) L.push('📍 התארגנות: ' + f.prep);
-      if (venue) L.push('📍 אולם: ' + venue);
-      [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => x[0] && x[1]).forEach(x => L.push('📞 ' + first(x[0]) + ': ' + x[1]));
+      if (f.prep) L.push('התארגנות: ' + f.prep);
+      if (venue) L.push('אולם: ' + venue);
+      [[f.bride, f.phoneBride], [f.groom, f.phoneGroom]].filter(x => x[0] && x[1]).forEach(x => L.push('טלפון ' + first(x[0]) + ': ' + x[1]));
       if (L[L.length - 1] !== '') L.push('');
     }
     let here = '';                                     // a place is written once, until it changes
@@ -300,8 +300,8 @@ function editor(eventId) {
     });
     if (!forCouple && S && S.note && S.note.trim()) L.push('', '*הערות:*', S.note.trim());
     L.push('');
-    if (forCouple) L.push('השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור. אם משהו משתנה, תכתבו לי 💛');
-    else L.push('תודה! 🙏');
+    if (forCouple) L.push('השעות משוערות ויכולות לזוז ביום עצמו, וזה בסדר גמור. אם משהו משתנה, תכתבו לי.');
+    else L.push('תודה!');
     return L.join('\n');
   }
 
