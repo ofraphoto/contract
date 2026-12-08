@@ -9,7 +9,7 @@
   :root {
     --paper: #fbf8f3; --card: #ffffff; --ink: #2a2522; --soft: #6f665e; --line: #e9e1d6;
     --accent: #a0785a; --accent-ink: #ffffff; --ok: #4f7a5f; --err: #b4533f;
-    --serif: "Frank Ruhl Libre", "David Libre", "David", "Times New Roman", serif;
+    --serif: var(--sans);                /* headings and prices in the same font as the text */
     --sans: -apple-system, "Assistant", "Segoe UI", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -22,12 +22,12 @@
   @media (prefers-color-scheme: dark) { .logo { filter: invert(1); } }
   .bsd { position: absolute; top: 12px; right: 16px; font-size: 12px; color: var(--soft); }
   .eyebrow { letter-spacing: .18em; font-size: 12px; color: var(--accent); text-transform: uppercase; }
-  h1 { font-family: var(--serif); font-weight: 500; font-size: 34px; line-height: 1.25; margin: 6px 0 4px; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: 34px; line-height: 1.25; margin: 6px 0 4px; }
   .couple { font-family: var(--serif); font-size: 22px; color: var(--accent); }
   .intro { color: var(--soft); max-width: 520px; margin: 14px auto 0; font-size: 15px; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 18px; margin: 16px 0; }
-  h2 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 0 0 12px; }
+  h2 { font-family: var(--serif); font-weight: 700; font-size: 20px; margin: 0 0 12px; }
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .fact { background: var(--paper); border-radius: 12px; padding: 12px 14px; }
   .fact b { display: block; font-size: 12px; font-weight: 500; color: var(--soft); }
