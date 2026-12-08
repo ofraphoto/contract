@@ -226,7 +226,8 @@ $('o-make').onclick = () => {
   $('o-make').disabled = true; $('o-make').textContent = 'יוצר...';
   api('offer', { key: KEY, o: { date: $('o-date').value, total: total, name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
     $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג';
-    const url = r.url, name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
+    const url = r.url + ($('o-date').value ? '&d=' + $('o-date').value : '') + '&p=' + total;   // shown at once on the couple's page
+    const name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
     $('o-link').value = url; $('o-open').href = url; $('o-res').hidden = false;
     $('o-copy').onclick = () => copyText(url, $('o-copy'));
     $('o-wa').onclick = () => window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(

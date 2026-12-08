@@ -139,6 +139,10 @@ const form = document.getElementById('f');
 const O = new URLSearchParams(location.search).get('o') || '';       // a personal link with her date and price
 if (O) {
   document.getElementById('send').textContent = 'שליחה והמשך לחוזה';
+  // date and price come in the link itself, so they show at once (the server still uses its own copy)
+  const Q = new URLSearchParams(location.search), qd = Q.get('d') || '', qp = (Q.get('p') || '').replace(/[^\d]/g, '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(qd)) form.elements.date.value = qd;
+  if (qp) { const a = document.getElementById('agreed'); a.innerHTML = 'המחיר שסיכמנו: <b>' + Number(qp).toLocaleString('en-US') + ' ₪</b>'; a.hidden = false; }
   fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'offerview', o: O }) }).then(r => r.json()).then(j => {
       if (j.error) throw new Error(j.error);
@@ -168,7 +172,11 @@ form.addEventListener('submit', ev => {
     body: JSON.stringify({ action: 'book', d: d, hp: form.elements.website.value, o: O }) })
     .then(r => r.json()).then(j => {
       if (j.error) throw new Error(j.error);
-      if (j.result && j.result.contract) { btn.textContent = 'פותח את החוזה…'; location.href = j.result.contract; return; }
+      if (j.result && j.result.contract) {
+        btn.textContent = 'פותח את החוזה…';
+        try { if (j.result.view && j.result.id) sessionStorage.setItem('cv:' + j.result.id, JSON.stringify(j.result.view)); } catch (e) {}
+        location.href = j.result.contract; return;
+      }
       form.hidden = true; document.getElementById('done').hidden = false; scrollTo(0, 0);
     }).catch(e => {
       btn.disabled = false; btn.textContent = 'שליחה';
