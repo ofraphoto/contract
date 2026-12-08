@@ -78,6 +78,9 @@
       <label>תאריך האירוע<input id="o-date" type="date"></label>
       <label>המחיר שסוכם (₪)<input id="o-total" inputmode="numeric"></label>
       <label>תשלום נסיעות (₪)<input id="o-travel" inputmode="numeric" placeholder="0"></label>
+      <label>מיקום האירוע<input id="o-venue"></label>
+      <label>מיקום ההתארגנות<input id="o-prep"></label>
+      <label class="wide">הערה על המחיר (הזוג יראה אותה בשאלון ובחוזה, לא חובה)<input id="o-note" maxlength="300" placeholder="למשל: אם ההתארגנות רחוקה, המחיר יעלה ב-200 ₪"></label>
       <label>שם הכלה (בשבילך, לא חובה)<input id="o-name"></label>
       <label>טלפון הכלה (לוואטסאפ)<input id="o-phone" inputmode="tel" dir="ltr"></label>
     </div>
@@ -106,6 +109,7 @@
       <label>המחיר שסוכם (₪)<input id="total" inputmode="numeric"></label>
       <label>תשלום נסיעות (₪)<input id="travel" inputmode="numeric"></label>
       <div class="wide sumline" id="sumline"></div>
+      <label class="wide">הערה על המחיר (תופיע בחוזה, לא חובה)<input id="priceNote" maxlength="300"></label>
     </div>
 
     <details>
@@ -172,7 +176,7 @@ const num = v => String(v || '').replace(/[^\d]/g, '');
 const money = v => { const n = num(v); return n ? Number(n).toLocaleString('en-US') : ''; };
 
 function resetForm() {
-  ['couple', 'date', 'prep', 'venue'].forEach(k => $(k).value = '');
+  ['couple', 'date', 'prep', 'venue', 'priceNote'].forEach(k => $(k).value = '');
   $('travel').value = D.defaults.travel;
   $('total').value = money(Math.max(0, Number(num(D.defaults.total)) - Number(num(D.defaults.travel))));   // her price, without the travel
   showSum();
@@ -192,7 +196,7 @@ function values() {
   let date = '';
   if ($('date').value) { const [y, m, d] = $('date').value.split('-'); date = Number(d) + '/' + Number(m) + '/' + y.slice(2); }
   return { couple: $('couple').value.trim(), date, prep: $('prep').value.trim(), venue: $('venue').value.trim(),
-           travel: money($('travel').value) || '0', price: money($('total').value),
+           travel: money($('travel').value) || '0', price: money($('total').value), priceNote: $('priceNote').value.trim(),
            total: num($('total').value) ? money(Number(num($('total').value)) + Number(num($('travel').value))) : '', hours: num($('hours').value),
            second: num($('second').value), albums: money($('albums').value), deposit: money($('deposit').value) };
 }
@@ -238,7 +242,7 @@ $('o-make').onclick = () => {
   const total = num($('o-total').value), travel = num($('o-travel').value);
   if (!total) { $('o-err').textContent = 'חסר מחיר'; return; }
   $('o-make').disabled = true; $('o-make').textContent = 'יוצר...';
-  api('offer', { key: KEY, o: { date: $('o-date').value, total: total, travel: travel, name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
+  api('offer', { key: KEY, o: { date: $('o-date').value, total: total, travel: travel, venue: $('o-venue').value.trim(), prep: $('o-prep').value.trim(), note: $('o-note').value.trim(), name: $('o-name').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
     $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג';
     const url = r.url + ($('o-date').value ? '&d=' + $('o-date').value : '') + '&p=' + total + (travel ? '&t=' + travel : '');   // shown at once on the couple's page
     const name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
@@ -248,7 +252,7 @@ $('o-make').onclick = () => {
       'היי' + (name ? ' ' + name : '') + ', איזה כיף שסגרנו!\nהנה הקישור למילוי הפרטים. בסוף תקבלו מיד את החוזה לחתימה:\n' + url), '_blank');
   }).catch(e => { $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג'; $('o-err').textContent = 'שגיאה: ' + (e.message || e); });
 };
-$('o-new').onclick = () => { ['o-date', 'o-total', 'o-travel', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
+$('o-new').onclick = () => { ['o-date', 'o-total', 'o-travel', 'o-venue', 'o-prep', 'o-note', 'o-name', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
 
 // ---- edit a contract that is not signed yet (the couple sees the new text at the same link)
 let EDIT_ID = '';
@@ -260,7 +264,7 @@ function startEdit(id) {
     $('couple').value = c.couple; $('prep').value = v.prep || ''; $('venue').value = v.venue || '';
     const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(v.date || '');
     $('date').value = m ? (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : '';
-    ['travel', 'hours', 'second', 'albums', 'deposit'].forEach(k => $(k).value = v[k] || '');
+    ['travel', 'hours', 'second', 'albums', 'deposit', 'priceNote'].forEach(k => $(k).value = v[k] || '');
     // older contracts have only the total: her price is the total without the travel
     $('total').value = v.price || money(Math.max(0, Number(num(v.total)) - Number(num(v.travel))));
     showSum();

@@ -138,11 +138,13 @@
 const API = 'https://script.google.com/macros/s/AKfycbynCBkt4NJGt_0pZiMGF5PcFs1U8cA3IQ5pYmp0envrDSTYs9GFubLPQk5BtnckHkHBLg/exec';
 const form = document.getElementById('f');
 const O = new URLSearchParams(location.search).get('o') || '';       // a personal link with her date and price
-function agreed(price, travel, sum) {
+function agreed(price, travel, sum, note) {
   const a = document.getElementById('agreed');
-  // the final price big; her price and the travel small underneath
+  // the final price big; her price and the travel small underneath, then her note on the price
+  const e = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   a.innerHTML = 'המחיר הסופי: <b>' + sum + ' ₪</b>' +
-    (travel && travel !== '0' ? '<br><span class="small">מחיר הצילום ' + price + ' ₪ + נסיעות ' + travel + ' ₪</span>' : '');
+    (travel && travel !== '0' ? '<br><span class="small">מחיר הצילום ' + price + ' ₪ + נסיעות ' + travel + ' ₪</span>' : '') +
+    (note ? '<br><span class="small">' + e(note) + '</span>' : '');
   a.hidden = false;
 }
 if (O) {
@@ -158,7 +160,8 @@ if (O) {
       const o = j.result;
       if (o.contract) { location.replace(o.contract); return; }        // already filled: straight to the contract
       if (o.date && !form.elements.date.value) form.elements.date.value = o.date;
-      if (o.total) agreed(o.total, o.travel, o.sum || o.total);
+      if (o.total) agreed(o.total, o.travel, o.sum || o.total, o.note);
+      ['venue', 'prep'].forEach(k => { const el = form.elements[k]; if (o[k] && el && !el.value) el.value = o[k]; });   // places she filled in
     }).catch(e => { document.getElementById('err').textContent = e.message || e; });
 }
 const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את שם הכלה', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };

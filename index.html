@@ -37,6 +37,7 @@
   .price { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--line);
            margin-top: 14px; padding-top: 12px; }
   .price .sum { font-family: var(--serif); font-size: 26px; }
+  .pnote { margin: 10px 0 0; font-size: 15px; color: var(--soft); }
   .asknote { background: var(--paper); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: 15px; }
   .split { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 10px; }
   .split div { display: flex; justify-content: space-between; margin: 3px 0; }
@@ -124,6 +125,7 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
       <div><span>מחיר הצילום</span><span>₪<span id="v-price"></span></span></div>
       <div><span>נסיעות</span><span>₪<span class="v-travel2"></span></span></div>
     </div>
+    <p class="pnote" id="pnote" hidden></p>
   </section>
 
   <section class="card">
@@ -144,7 +146,7 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   </section>
 
   <section class="card" id="sign">
-    <p class="asknote">יש לכם הערות או שאלות על החוזה? אשמח שתפנו אליי לפני שאתם חותמים.</p>
+    <p class="asknote">יש לכם שאלות? דברו איתי בפרטי</p>
     <h2>חתימת הלקוח:</h2>
     <div class="signrow">
       <label class="f wide">שם מלא של החתן<input id="groom" autocomplete="off"></label>
@@ -212,6 +214,7 @@ const lines = arr => arr.map(t => '<div>' + line(t) + '</div>').join('');
 // her price and the travel are listed separately, and the total is both together
 const SPLIT = !!V.price;
 $('pkg').innerHTML = lines(SPLIT ? DATA.package.filter(t => t.indexOf('{travel}') < 0) : DATA.package);
+if (V.priceNote) { $('pnote').textContent = 'הערה על המחיר: ' + V.priceNote; $('pnote').hidden = false; }
 if (SPLIT) { $('v-price').textContent = V.price; document.querySelector('.v-travel2').textContent = V.travel || '0'; $('split').hidden = false; }
 $('alb').innerHTML = lines(DATA.albums);
 $('alb2').innerHTML = lines(DATA.albumsAfter);
