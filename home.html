@@ -190,6 +190,10 @@ api('events', { key: KEY }).finally(() => sync.classList.remove('show')).then(d 
   try { localStorage.setItem(CK, JSON.stringify({ fp: FP, t: Date.now(), d: d })); } catch (e) {}
   summary(d);
 }).catch(e => {
+  if (/הרשאה/.test(e.message || '') && window.ofraAskKey) {      // the kept key is not right: ask again for the full link
+    try { localStorage.removeItem('ofra_key'); } catch (x) {}
+    window.ofraAskKey('צריך להיכנס שוב'); return;
+  }
   if (shown) return;
   $('today').hidden = true;
   $('foot').textContent = 'לא הצלחתי לטעון את הסיכום: ' + (e.message || e) + '. אפשר להיכנס דרך קיצור הדרך "מסך חוזים".';
