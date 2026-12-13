@@ -243,7 +243,8 @@ function postSteps(e) {
   else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
-    ['copied', 'כרטיסים הועתקו'], ['imported', 'יובא ללייטרום'], ['mega', 'גיבוי MEGA'],
+    ['copied', 'כרטיסים הועתקו'], ['imported', 'יובא ללייטרום'],
+    ['mega', w.backup_ok ? 'גיבוי מלא · אפשר לפרמט' : w.backup_missing ? 'חסרים ' + w.backup_missing + ' קבצים ב-MEGA' : 'גיבוי MEGA'],
     ['edited', w.imagen_sent && !w.edited && photos ? 'אימג׳ן ' + Math.floor(100 * edited / photos) + '%' : 'נערך באימג׳ן'],
     ['culler', 'הועלה למסננת']
   ];
@@ -253,13 +254,13 @@ function postSteps(e) {
   // a taste was sent, so the photos are already off the cards and in Lightroom
   const tasted = !!(t || m.taste);
   auto.forEach(([k, t]) => {
-    const done = !!w[k] || (tasted && (k === 'copied' || k === 'imported')) || (k === 'copied' && e.date <= COPIED_UNTIL);
+    const done = (!!w[k] && !(k === 'mega' && w.backup_missing)) || (tasted && (k === 'copied' || k === 'imported')) || (k === 'copied' && e.date <= COPIED_UNTIL);
     out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
     if (!done) open = true;
   });
   ['culled', 'editor', 'review'].forEach(k => {
     if (g && !m[k]) { out.push({ cls: 'done', text: LABEL[k], auto: true }); return; }   // the gallery is already up
-    const done = !!m[k];
+    const done = !!m[k] || (k === 'culled' && !!w.culled_back);          // the culled catalog came back from שחר by itself
     out.push({ key: k, cls: done ? 'done' : (!open ? 'now' : '') });
     if (!done) open = true;
   });
@@ -307,6 +308,7 @@ function issues(e) {
     if (!(e.secondInfo || (e.form && e.form.second) || e.secondName) && n <= 14) out.push({ lvl: n <= 3 ? 'err' : 'warn', t: 'צלם שני לא שובץ' });
     if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
   } else if (!isDelivered(e)) {
+    if (e.mac && e.mac.stuck) out.push({ lvl: 'err', t: 'נתקע במחשב: ' + e.mac.stuck });
     const left = DELIVERY + n;
     if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
     else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
