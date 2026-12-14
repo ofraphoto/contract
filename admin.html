@@ -252,8 +252,8 @@ $('o-make').onclick = () => {
   $('o-make').disabled = true; $('o-make').textContent = 'יוצר...';
   api('offer', { key: KEY, o: { date: $('o-date').value, total: total, travel: travel, venue: $('o-venue').value.trim(), prep: $('o-prep').value.trim(), note: $('o-note').value.trim(), name: $('o-name').value.trim(), groom: $('o-groom').value.trim(), phone: $('o-phone').value.trim() } }).then(r => {
     $('o-make').disabled = false; $('o-make').textContent = 'יצירת קישור אישי לזוג';
-    // shown at once on the couple's page: date, price, names and places travel in the link itself
-    const qs = { d: $('o-date').value, p: total, t: travel, b: $('o-name').value.trim(), g: $('o-groom').value.trim(), v: $('o-venue').value.trim(), r: $('o-prep').value.trim() };
+    // only the short details travel in the link (date and price show at once); names and places come from the server
+    const qs = { d: $('o-date').value, p: total, t: travel };
     const url = r.url + Object.keys(qs).filter(k => qs[k]).map(k => '&' + k + '=' + encodeURIComponent(qs[k])).join('');
     const name = $('o-name').value.trim().split(/\s+/)[0], phone = phoneWa($('o-phone').value);
     $('o-link').value = url; $('o-open').href = url; $('o-res').hidden = false;
