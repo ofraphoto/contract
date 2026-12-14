@@ -155,7 +155,7 @@ const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m
 const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
                 paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נשלחה',
                 albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
-                receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה' };
+                receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה', copied: 'כרטיסים הועתקו' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
 const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
 const COPIED_UNTIL = '2026-12-08';                  // she confirmed: the cards of every wedding until this day were copied
@@ -243,7 +243,7 @@ function postSteps(e) {
   else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
-    ['copied', 'כרטיסים הועתקו'], ['imported', 'יובא ללייטרום'],
+    ['imported', 'יובא ללייטרום'],
     ['mega', w.backup_ok ? 'גיבוי מלא · אפשר לפרמט' : w.backup_missing ? 'חסרים ' + w.backup_missing + ' קבצים ב-MEGA' : 'גיבוי MEGA'],
     ['edited', w.imagen_sent && !w.edited && photos ? 'אימג׳ן ' + Math.floor(100 * edited / photos) + '%' : 'נערך באימג׳ן'],
     ['culler', 'הועלה למסננת']
@@ -253,6 +253,12 @@ function postSteps(e) {
   if (!e.mac && (g || e.date < AUTO_START)) auto.length = 0;
   // a taste was sent, so the photos are already off the cards and in Lightroom
   const tasted = !!(t || m.taste);
+  // "כרטיסים הועתקו": she presses it when every card is on the computer; the Mac then starts Lightroom + Imagen
+  if (auto.length) {
+    const cDone = !!m.copied || tasted || !!w.imported || e.date <= COPIED_UNTIL;
+    out.push({ key: 'copied', cls: cDone ? 'done' : 'now' });
+    if (!cDone) open = true;
+  }
   auto.forEach(([k, t]) => {
     const done = (!!w[k] && !(k === 'mega' && w.backup_missing)) || (tasted && (k === 'copied' || k === 'imported')) || (k === 'copied' && e.date <= COPIED_UNTIL);
     out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
@@ -510,6 +516,7 @@ document.addEventListener('click', ev => {
       .then(load).then(() => toast('הוחלפו פרטי החתן והכלה')).catch(err => alert('לא נשמר: ' + (err.message || err)));
     return;
   }
+  if (on && k === 'copied' && !confirm('כל הכרטיסים של ' + displayName(e) + ' במחשב (גם אם עוד מועתקים)?\nכשההעתקה תסתיים יתחילו לייטרום ואימג׳ן.')) return;
   if (!on && !confirm('לבטל את הסימון "' + LABEL[k] + '" אצל ' + displayName(e) + '?')) return;
   const before = e.manual[k];
   e.manual[k] = on ? new Date().toISOString() : '';
