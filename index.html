@@ -343,6 +343,7 @@ if (!CID) fail('הקישור לא תקין.');
 else {
   const show = d => {
     DATA = d; document.title = 'חוזה צילום חתונה · ' + d.couple;
+    try { if (d.signed) localStorage.setItem('cs:' + CID, JSON.stringify(d)); } catch (e) {}
     render(); document.body.classList.remove('loading');
     // names and e-mail they already gave in the booking form (they can still change them)
     if (d.prefill && !d.signed) ['groom', 'bride', 'email'].forEach(k => {
@@ -353,6 +354,8 @@ else {
   // straight from the questionnaire: the contract came with the answer, so it shows at once
   let pre = null;
   try { pre = JSON.parse(sessionStorage.getItem('cv:' + CID) || 'null'); sessionStorage.removeItem('cv:' + CID); } catch (e) {}
+  // a signed contract never changes: on this phone it opens at once next time
+  try { if (!pre) pre = JSON.parse(localStorage.getItem('cs:' + CID) || 'null'); } catch (e) {}
   if (pre) show(pre);
   api('view', { id: CID }).then(d => { if (!pre) show(d); }).catch(e => { if (!pre) fail(e.message || String(e)); });
 }
