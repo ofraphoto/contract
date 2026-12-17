@@ -311,7 +311,8 @@ function issues(e) {
     if (e.contract && e.contract.comment) out.push({ lvl: 'err', t: 'הזוג כתב על החוזה: ' + e.contract.comment });
     if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
     if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
-    if (!(e.secondInfo || (e.form && e.form.second) || e.secondName) && n <= 14) out.push({ lvl: n <= 3 ? 'err' : 'warn', t: 'צלם שני לא שובץ' });
+    // from the moment the wedding is closed: a task until a second shooter is set
+    if (!(e.secondInfo || (e.form && e.form.second) || e.secondName)) out.push({ lvl: n <= 14 ? 'err' : 'warn', t: 'לסגור צלם שני' });
     if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
   } else if (!isDelivered(e)) {
     if (e.mac && e.mac.stuck) out.push({ lvl: 'err', t: 'נתקע במחשב: ' + e.mac.stuck });
