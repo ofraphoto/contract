@@ -137,7 +137,19 @@ function agreed(price, travel, sum, note) {
     (note ? '<br><span class="small">' + e(note) + '</span>' : '');
   a.hidden = false;
 }
+// a couple who already filled the form: straight to their contract, without showing the form first
+function toContract(url, id, view) {
+  try { if (view && id) sessionStorage.setItem('cv:' + id, JSON.stringify(view)); } catch (e) {}
+  location.replace(url);
+}
+let BK = null;
+try { BK = O && JSON.parse(localStorage.getItem('bk:' + O) || 'null'); } catch (e) {}
+if (BK && BK.url) location.replace(BK.url);
 if (O) {
+  // until the server answers: a short loading line instead of the form
+  document.head.insertAdjacentHTML('beforeend', '<style>body.wait > *:not(#wait):not(script) { display: none !important; } #wait { display: none; } body.wait #wait { display: block; text-align: center; padding: 30vh 24px 0; color: #6f665e; font-size: 17px; }</style>');
+  document.body.insertAdjacentHTML('afterbegin', '<div id="wait">רגע אחד...</div>');
+  document.body.classList.add('wait');
   document.getElementById('send').textContent = 'שליחה והמשך לחוזה';
   // date and price come in the link itself, so they show at once (the server still uses its own copy)
   const Q = new URLSearchParams(location.search), qd = Q.get('d') || '', qp = (Q.get('p') || '').replace(/[^\d]/g, '');
@@ -158,12 +170,16 @@ if (O) {
     body: JSON.stringify({ action: 'offerview', o: O }) }).then(r => r.json()).then(j => {
       if (j.error) throw new Error(j.error);
       const o = j.result;
-      if (o.contract) { location.replace(o.contract); return; }        // already filled: straight to the contract
+      if (o.contract) {                                                   // already filled: straight to the contract
+        try { localStorage.setItem('bk:' + O, JSON.stringify({ url: o.contract })); } catch (e) {}
+        toContract(o.contract, o.id, o.view); return;
+      }
+      document.body.classList.remove('wait');
       if (o.date && !form.elements.date.value) form.elements.date.value = o.date;
       if (o.total) agreed(o.total, o.travel, o.sum || o.total, o.note);
       ['venue', 'prep', 'bride', 'groom'].forEach(k => fill(k, o[k]));     // what she filled in, for links made before the details were in them
       if (document.getElementById('couple').hidden) showNames(o.bride, o.groom);
-    }).catch(e => { document.getElementById('err').textContent = e.message || e; });
+    }).catch(e => { document.body.classList.remove('wait'); document.getElementById('err').textContent = e.message || e; });
 }
 const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את שם הכלה', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };
 function check() {
@@ -188,6 +204,7 @@ form.addEventListener('submit', ev => {
       if (j.result && j.result.contract) {
         btn.textContent = 'פותח את החוזה…';
         try { if (j.result.view && j.result.id) sessionStorage.setItem('cv:' + j.result.id, JSON.stringify(j.result.view)); } catch (e) {}
+        try { if (O) localStorage.setItem('bk:' + O, JSON.stringify({ url: j.result.contract })); } catch (e) {}
         location.href = j.result.contract; return;
       }
       form.hidden = true; document.getElementById('done').hidden = false; scrollTo(0, 0);
