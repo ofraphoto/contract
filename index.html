@@ -82,6 +82,8 @@
   .modal h2 { font-size: 26px; margin: 6px 0 10px; }
   .deposit { background: var(--paper); border-radius: 14px; padding: 14px; margin: 16px 0 6px; }
   .deposit b { font-family: var(--serif); font-size: 24px; display: block; }
+  .deposit .bank { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 8px 0; line-height: 1.8; text-align: center; }
+  .modal { max-height: 92vh; overflow-y: auto; }
 
   @media (max-width: 640px) {
     h1 { font-size: 28px; }
@@ -143,6 +145,16 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   <section class="card" id="signed" hidden>
     <h2>החוזה נחתם ✓</h2>
     <p class="muted" id="signed-txt"></p>
+    <div class="deposit">
+      להעברת המקדמה <b>₪<span class="v-deposit"></span></b>
+      <div class="bank">
+        בנק לאומי (10)<br>
+        סניף 998<br>
+        חשבון 2624955<br>
+        ע"ש עֹפרה קשתיאל
+      </div>
+      <span class="muted">יש לשלוח לי צילום מסך לאישור.</span>
+    </div>
   </section>
 
   <section class="card" id="sign">
@@ -182,7 +194,14 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
     <div class="deposit">
       כדי לשריין את התאריך, השלב הבא הוא העברת מקדמה
       <b>₪<span class="v-deposit"></span></b>
-      <span class="muted">פרטי ההעברה יישלחו אליכם בהודעה נפרדת</span>
+      <span class="muted">בהעברה בנקאית:</span>
+      <div class="bank">
+        בנק לאומי (10)<br>
+        סניף 998<br>
+        חשבון 2624955<br>
+        ע"ש עֹפרה קשתיאל
+      </div>
+      <span class="muted">יש לשלוח לי צילום מסך לאישור. עד שהמקדמה לא הועברה, אין סגירה סופית של החוזה.</span>
     </div>
     <p class="muted" id="d-mail"></p>
   </div>
