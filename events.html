@@ -312,7 +312,7 @@ function issues(e) {
     if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
     if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
     // from the moment the wedding is closed: a task until a second shooter is set
-    if (!(e.secondInfo || (e.form && e.form.second) || e.secondName)) out.push({ lvl: n <= 14 ? 'err' : 'warn', t: 'לסגור צלם שני' });
+    if (!(e.secondInfo || (e.form && e.form.second) || e.secondName)) out.unshift({ lvl: 'err', sec: true, t: 'לסגור צלם שני' });   // very urgent: first
     if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
   } else if (!isDelivered(e)) {
     if (e.mac && e.mac.stuck) out.push({ lvl: 'err', t: 'נתקע במחשב: ' + e.mac.stuck });
@@ -425,8 +425,9 @@ function render() {
   // to-do list
   const items = [];
   [...upcoming, ...after].forEach(e => { const is = issues(e); if (is.length)
-    items.push({ e, lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });
-  items.sort((a, b) => (a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1));
+    items.push({ e, sec: is.some(i => i.sec), lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });
+  // weddings without a second shooter at the top, then the urgent ones
+  items.sort((a, b) => ((b.sec ? 1 : 0) - (a.sec ? 1 : 0)) || ((a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1)));
   $('todo').hidden = false;
   $('todo').innerHTML = items.length
     ? '<h3>דורש טיפול</h3><ul>' + items.map(i =>
