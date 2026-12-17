@@ -84,6 +84,7 @@
   .deposit b { font-family: var(--serif); font-size: 24px; display: block; }
   .deposit .bank { background: var(--card); border-radius: 10px; padding: 10px 14px; margin: 8px 0; line-height: 1.8; text-align: center; }
   .modal { max-height: 92vh; overflow-y: auto; }
+  body.signed-only .wrap, body.signed-only .bsd { display: none; }
 
   @media (max-width: 640px) {
     h1 { font-size: 28px; }
@@ -190,7 +191,6 @@ body.loading #loader { display: block; text-align: center; padding: 30vh 24px 0;
   <div class="modal">
     <div class="big">🎉</div>
     <h2>החוזה נחתם!</h2>
-    <p>תודה <span id="d-couple"></span>, איזה כיף שאנחנו יוצאים לדרך יחד.</p>
     <div class="deposit">
       כדי לשריין את התאריך, השלב הבא הוא העברת מקדמה
       <b>₪<span class="v-deposit"></span></b>
@@ -243,10 +243,13 @@ document.querySelectorAll('.v-albums').forEach(e => e.textContent = V.albums);
 document.querySelectorAll('.v-deposit').forEach(e => e.textContent = V.deposit);
 $('couple').textContent = DATA.couple;
 $('f-date').textContent = V.date; $('f-prep').textContent = V.prep; $('f-venue').textContent = V.venue;
-$('d-couple').textContent = DATA.couple;
+
 $('today').value = new Date().toLocaleDateString('he-IL');
 if (DATA.signed) {
   $('sign').hidden = true; $('signed').hidden = false;
+  // opened again after signing: only the window with the deposit details
+  document.body.classList.add('signed-only'); $('done').classList.add('show');
+  $('d-mail').textContent = 'החוזה נחתם ב-' + DATA.signedAt + '. עותק חתום נשלח אליכם במייל.';
   $('signed-txt').textContent = 'החוזה נחתם ב-' + DATA.signedAt + '. עותק חתום נשלח במייל.';
 }
 
