@@ -247,7 +247,10 @@ function postSteps(e) {
   else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
   // the second shooter, after the wedding: she paid them, and got their receipt
   const sn = String(e.secondInfo || (e.form && e.form.second) || e.secondName || '').replace(/[\d+,.₪].*$/, '').trim();   // the second shooter's name, without the price
-  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : ''), text: sn ? 'תשלום ל' + sn : undefined });
+  // the price she closed with, and whether it includes VAT, e.g. "1,500 ₪ + מע"מ"
+  const sp = String(e.secondInfo || (e.form && e.form.second) || '').match(/(\d[\d,]*)\s*(.*)$/);
+  const spTxt = sp ? Number(sp[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (sp[2] ? ' ' + sp[2].trim() : '') : '';
+  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : ''), text: sn ? 'תשלום ל' + sn + (spTxt ? ' · ' + spTxt : '') : undefined });
   out.push({ key: 'secondReceipt', cls: m.secondReceipt ? 'done' : (m.secondPaid ? 'now' : ''), text: sn ? 'קבלה מ' + sn : undefined });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
