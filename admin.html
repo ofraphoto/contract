@@ -246,12 +246,21 @@ $('restore').onclick = () => { if (!edited() || confirm('לחזור לנוסח �
 // ---- new couple: a personal questionnaire link with her date and price
 ['o-total', 'o-travel'].forEach(k => $(k).addEventListener('blur', () => $(k).value = money($(k).value)));
 let EDIT_OFFER = '';                                               // a draft being changed (its link stays the same)
-function startOfferEdit(r) {
-  const o = r.o || {};
-  ['date', 'total', 'travel', 'venue', 'prep', 'note', 'name', 'groom', 'phone'].forEach(k => $('o-' + k).value = o[k] || '');
-  EDIT_OFFER = r.token; $('o-res').hidden = true; $('o-err').textContent = '';
-  $('o-make').textContent = 'שמירת השינויים בטיוטה';
-  $('o-date').scrollIntoView({ behavior: 'smooth', block: 'center' });
+function startOfferEdit(r) {          // a draft opens in the full contract editor: details and clauses
+  const o = r.o || {}, t = r.terms || {}, d = (D && D.defaults) || {};
+  stopEdit(); clearEvent(); EDIT_DRAFT = r.token;
+  $('couple').value = r.couple; $('date').value = o.date || ''; $('prep').value = o.prep || ''; $('venue').value = o.venue || '';
+  $('total').value = o.total ? money(o.total) : ''; $('travel').value = o.travel || '0'; $('priceNote').value = o.note || '';
+  $('hours').value = t.hours || d.hours || ''; $('second').value = t.second || d.second || '';
+  $('albums').value = t.albums || d.albums || ''; $('deposit').value = t.deposit || d.deposit || '';
+  showSum();
+  loadClauses(Array.isArray(t.clauses) && t.clauses.length ? t.clauses : null);
+  $('fromEv').innerHTML = 'עורכת את הטיוטה של <b>' + esc(r.couple) + '</b>. השאלון עוד לא מולא, וכשהזוג ישלח אותו החוזה ייפתח להם עם השינויים. <a href="#" id="cancelEdit">ביטול העריכה</a>';
+  $('fromEv').hidden = false;
+  $('cancelEdit').onclick = ev => { ev.preventDefault(); stopEdit(); resetForm(); };
+  $('create').textContent = 'שמירת השינויים בטיוטה';
+  document.body.classList.add('editing'); $('manualTitle').textContent = 'עריכת הטיוטה של ' + r.couple;
+  $('result').classList.remove('show'); window.scrollTo(0, 0);
 }
 $('o-make').onclick = () => {
   $('o-err').textContent = '';
@@ -274,7 +283,7 @@ $('o-make').onclick = () => {
 $('o-new').onclick = () => { EDIT_OFFER = ''; $('o-make').textContent = 'יצירת קישור אישי לזוג'; ['o-date', 'o-total', 'o-travel', 'o-venue', 'o-prep', 'o-note', 'o-name', 'o-groom', 'o-phone'].forEach(k => $(k).value = ''); $('o-res').hidden = true; $('o-date').focus(); };
 
 // ---- edit a contract that is not signed yet (the couple sees the new text at the same link)
-let EDIT_ID = '';
+let EDIT_ID = '', EDIT_DRAFT = '';
 function startEdit(id) {
   api('getc', { key: KEY, id: id }).then(c => {
     if (c.signed) { alert('החוזה כבר נחתם'); return; }
@@ -298,12 +307,23 @@ function startEdit(id) {
     $('result').classList.remove('show'); window.scrollTo(0, 0);
   }).catch(e => alert(e.message || e));
 }
-function stopEdit() { EDIT_ID = ''; $('fromEv').hidden = true; $('create').textContent = 'יצירת חוזה וקישור לזוג';
+function stopEdit() { EDIT_ID = ''; EDIT_DRAFT = ''; $('fromEv').hidden = true; $('create').textContent = 'יצירת חוזה וקישור לזוג';
   document.body.classList.remove('editing'); $('manualTitle').textContent = 'יצירת חוזה ידנית'; }
 
 // ---- create
 $('create').onclick = () => {
   const v = values(); $('err').textContent = '';
+  if (EDIT_DRAFT) {                                                   // a draft: saved with the questionnaire link, used when the couple sends it
+    if (!num($('total').value)) { $('err').textContent = 'חסר מחיר'; return; }
+    $('create').disabled = true; $('create').textContent = 'שומר...';
+    return api('offerupdate', { key: KEY, token: EDIT_DRAFT, o: { date: $('date').value, total: num($('total').value), travel: num($('travel').value),
+      venue: v.venue, prep: v.prep, note: v.priceNote,
+      terms: { hours: v.hours, second: v.second, albums: v.albums, deposit: v.deposit, clauses: edited() ? current() : null } } }).then(r => {
+      $('create').disabled = false; stopEdit(); showResult(v.couple, r.url); $('r-title').textContent = 'הטיוטה של ' + v.couple + ' נשמרה ✓'; loadList();
+      $('r-wa').textContent = 'שליחת הקישור לשאלון בוואטסאפ';
+      $('r-wa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent('היי, הנה הקישור למילוי הפרטים. בסוף תקבלו מיד את החוזה לחתימה:\n' + r.url), '_blank');
+    }).catch(e => { $('create').disabled = false; $('create').textContent = 'שמירת השינויים בטיוטה'; $('err').textContent = 'שגיאה: ' + (e.message || e); });
+  }
   if (EDIT_ID) {
     if (!v.couple || !v.total) { $('err').textContent = 'חסר שם הזוג או מחיר'; return; }
     $('create').disabled = true; $('create').textContent = 'שומר...';
