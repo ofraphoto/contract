@@ -305,8 +305,20 @@ function stepHtml(s, e) {
 }
 
 // ---- what needs her attention
+// the second shooter's name, and the price with VAT or not ("1,500 ₪ + מע"מ")
+function secondPay(e) {
+  const s = String(e.secondInfo || (e.form && e.form.second) || e.secondName || '');
+  const p = String(e.secondInfo || (e.form && e.form.second) || '').match(/(\d[\d,]*)\s*(.*)$/);
+  return { name: s.replace(/[\d+,.₪].*$/, '').trim(), price: p ? Number(p[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (p[2] ? ' ' + p[2].trim() : '') : '' };
+}
 function issues(e) {
   const n = daysTo(e.date), m = e.manual, out = [];
+  // after the wedding: paying the second shooter and getting their receipt stay open until ticked
+  if (e.past && e.date >= AUTO_START) {
+    const sp = secondPay(e);
+    if (!m.secondPaid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: (sp.name ? 'לשלם ל' + sp.name : 'לשלם לצלם השני') + (sp.price ? ' · ' + sp.price : '') });
+    if (!m.secondReceipt) out.push({ lvl: 'warn', t: 'לקבל קבלה מ' + (sp.name || 'הצלם השני') });
+  }
   if (e.form && e.form.date && e.form.date !== e.date)
     out.push({ lvl: 'err', t: 'בטופס התאריך הוא ' + e.form.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
   if (e.contract && e.contract.date && e.contract.date !== e.date)
