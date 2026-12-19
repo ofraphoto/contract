@@ -246,8 +246,9 @@ function postSteps(e) {
   else if (t) out.push({ cls: 'now', text: 'טעימה עלתה, עוד לא נצפתה', href: t.url, newTab: true });
   else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
   // the second shooter, after the wedding: she paid them, and got their receipt
-  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : '') });
-  out.push({ key: 'secondReceipt', cls: m.secondReceipt ? 'done' : (m.secondPaid ? 'now' : '') });
+  const sn = String(e.secondInfo || (e.form && e.form.second) || e.secondName || '').replace(/[\d+,.₪].*$/, '').trim();   // the second shooter's name, without the price
+  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : ''), text: sn ? 'תשלום ל' + sn : undefined });
+  out.push({ key: 'secondReceipt', cls: m.secondReceipt ? 'done' : (m.secondPaid ? 'now' : ''), text: sn ? 'קבלה מ' + sn : undefined });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
     ['imported', 'יובא ללייטרום'],
