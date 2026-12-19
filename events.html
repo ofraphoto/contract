@@ -480,19 +480,47 @@ document.addEventListener('click', ev => {
   const cb = ev.target.closest('button[data-copy]');
   if (cb) { copyText(cb.dataset.copy); return; }
   const sb = ev.target.closest('button[data-second]');
-  if (sb) {
-    const e = DATA.events.find(x => x.id === sb.dataset.second);
+  if (sb) { secondDialog(DATA.events.find(x => x.id === sb.dataset.second)); return; }
+  // the second shooter: name, price, and whether the price includes VAT (written out on the board)
+  function secondDialog(e) {
     const cur = e.secondInfo || (e.form && e.form.second) || e.secondName || '';
-    const name = prompt('שם הצלם השני:', cur.replace(/[\d+,.₪]+.*$/, '').trim());
-    if (name === null || !name.trim()) return;
-    const price = prompt('המחיר שסגרת איתו (₪):', (cur.match(/\d[\d,]*/) || [''])[0].replace(/,/g, ''));
-    if (price === null) return;
-    const text = name.trim() + (price.trim() ? ' ' + price.replace(/[^\d]/g, '') : '');
-    e.secondInfo = text; e.manual.second = new Date().toISOString(); render();
-    api('second', { key: KEY, eventId: e.id, name: name, price: price })
-      .then(r => toast(r.inSheet ? 'נשמר, ועודכן גם בגיליון הטופס' : 'נשמר (הזוג לא נמצא בגיליון הטופס)'))
-      .catch(err => alert('לא נשמר: ' + (err.message || err)));
-    return;
+    let vat = /כולל מע/.test(cur) ? 'inc' : /\+\s*מע/.test(cur) ? 'exc' : '';
+    const old = document.getElementById('sd'); if (old) old.remove();
+    const inp = 'display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;font-size:16px;border:1px solid #d9d0c4;border-radius:9px;background:#fff';
+    const btn = 'flex:1;padding:10px;font:inherit;font-size:15px;border-radius:9px;cursor:pointer;';
+    const w = document.createElement('div'); w.id = 'sd';
+    w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px';
+    w.innerHTML = '<div style="background:#fff;border-radius:14px;padding:20px;width:100%;max-width:360px;direction:rtl;box-shadow:0 10px 30px rgba(0,0,0,.2)">' +
+      '<b style="font-size:18px">צלם שני · ' + esc(e.name || '') + '</b>' +
+      '<label style="display:block;margin-top:14px">שם הצלם<input id="sd-n" style="' + inp + '"></label>' +
+      '<label style="display:block;margin-top:10px">המחיר שסגרת איתו (₪)<input id="sd-p" inputmode="numeric" style="' + inp + '"></label>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="sd-v" data-vat="inc" style="' + btn + '">כולל מע"מ</button><button type="button" class="sd-v" data-vat="exc" style="' + btn + '">לא כולל (+ מע"מ)</button></div>' +
+      '<div id="sd-err" style="color:#b4533f;font-size:14px;min-height:20px;margin-top:8px"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:4px"><button type="button" id="sd-ok" style="' + btn + 'border:0;background:#a0785a;color:#fff;font-weight:600">שמירה</button><button type="button" id="sd-x" style="' + btn + 'border:1px solid #d9d0c4;background:#fff;color:#2a2522">ביטול</button></div></div>';
+    document.body.appendChild(w);
+    const $$ = id => document.getElementById(id);
+    $$('sd-n').value = cur.replace(/[\d+,.₪]+.*$/, '').trim();
+    $$('sd-p').value = (cur.match(/\d[\d,]*/) || [''])[0].replace(/,/g, '');
+    const paint = () => w.querySelectorAll('.sd-v').forEach(b => {
+      const on = b.dataset.vat === vat;
+      b.style.background = on ? '#a0785a' : '#fff'; b.style.color = on ? '#fff' : '#2a2522'; b.style.border = on ? '1px solid #a0785a' : '1px solid #d9d0c4';
+    });
+    paint();
+    w.querySelectorAll('.sd-v').forEach(b => b.onclick = () => { vat = b.dataset.vat; $$('sd-err').textContent = ''; paint(); });
+    const close = () => w.remove();
+    $$('sd-x').onclick = close; w.onclick = ev2 => { if (ev2.target === w) close(); };
+    $$('sd-ok').onclick = () => {
+      const name = $$('sd-n').value.trim(), price = $$('sd-p').value.replace(/[^\d]/g, '');
+      if (!name) { $$('sd-err').textContent = 'חסר שם הצלם'; return; }
+      if (price && !vat) { $$('sd-err').textContent = 'לבחור אם המחיר כולל מע"מ או לא'; return; }
+      close();
+      e.secondInfo = name + (price ? ' ' + price + (vat === 'inc' ? ' כולל מע"מ' : ' + מע"מ') : '');
+      e.manual.second = new Date().toISOString(); render();
+      api('second', { key: KEY, eventId: e.id, name: name, price: price, vat: price ? vat : '' })
+        .then(r => toast((r.inSheet ? 'נשמר, ועודכן גם בגיליון הטופס' : 'נשמר') + ' וביומן'))
+        .catch(err => alert('לא נשמר: ' + (err.message || err)));
+    };
+    setTimeout(() => $$('sd-n').focus(), 50);
   }
   const mb = ev.target.closest('button[data-msg]');
   if (mb) {
