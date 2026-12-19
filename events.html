@@ -215,6 +215,9 @@ function preSteps(e) {
   out.push({ cls: e.tentative ? 'now' : 'done', text: e.tentative ? 'לא סגור' : 'עסקה נסגרה' });
   if (!e.contract && m.paper) {
     out.push({ key: 'paper', cls: 'done', text: 'חוזה חתום (מחוץ למערכת)' });
+  } else if (!e.contract && e.offer) {                                // questionnaire sent, not filled yet: the contract is made when they send it
+    out.push({ cls: n <= 30 ? 'late' : 'now', text: 'שאלון נשלח · עוד לא מולא', href: 'admin.html#' + encodeURIComponent(KEY) });
+    out.push({ key: 'paper', cls: '', text: 'כבר יש חוזה חתום' });
   } else if (!e.contract) {
     out.push({ cls: 'action', text: 'יצירת חוזה', href: 'admin.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) });
     out.push({ key: 'paper', cls: '', text: 'כבר יש חוזה חתום' });
@@ -310,8 +313,9 @@ function issues(e) {
     if (e.tentative) return out;
     if (e.form && !e.contract && !m.paper) out.push({ lvl: 'warn', t: 'מילאו את הטופס, אפשר להשלים מחיר ולשלוח חוזה' });
     if (!m.paid && n <= 1) out.push({ lvl: 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
-    if (!e.contract && !m.paper) { if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
-    else if (e.contract && e.contract.status !== 'signed' && n <= 60) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'החוזה עוד לא נחתם' });
+    // a questionnaire link was sent: an open task until they fill it; a contract: an open task until it is signed
+    if (!e.contract && !m.paper) { if (e.offer) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא מילא את השאלון' }); else if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
+    else if (e.contract && e.contract.status !== 'signed') out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא חתם על החוזה' });
     if (e.contract && e.contract.comment) out.push({ lvl: 'err', t: 'הזוג כתב על החוזה: ' + e.contract.comment });
     if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
     if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
