@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
+<script src="tasks.js"></script>
 <title>עֹפרה צלמת · המערכת שלי</title>
 <base target="_top">
 <style>
@@ -140,29 +141,19 @@ $('date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long'
 const dayNum = iso => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5);
 function nameOf(e) { const f = e.form; return f && f.bride && f.groom ? f.bride.split(/\s+/)[0] + ' ו' + f.groom.split(/\s+/)[0] : e.name; }
 const delivered = e => !!(e.manual.delivered || (e.gallery && e.gallery.views > 0));
+// what tasks.js needs (the same names as on the events screen)
+let TODAY = '', DELIVERY = 60;
+const daysTo = iso => dayNum(iso) - dayNum(TODAY);
+const isDelivered = delivered, displayName = nameOf;
 function summary(d) {
   const T = dayNum(d.today), D = d.deliveryDays || 60;
   const n = e => dayNum(e.date) - T;
   const up = d.events.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date));
   const edit = d.events.filter(e => e.past && !delivered(e));
   const alb = d.events.filter(e => e.past && delivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel));
-  const todo = [];
-  up.forEach(e => {
-    const m = e.manual, k = n(e);
-    if (!e.contract && !m.paper && k <= 90) todo.push([k <= 30, nameOf(e), 'אין עדיין חוזה']);
-    if (!m.call && k <= 30) todo.push([k <= 7, nameOf(e), 'שיחת תיאום']);
-    if (!m.paid && k <= 1) todo.push([true, nameOf(e), 'תזכורת על יתרת התשלום']);
-  });
-  edit.forEach(e => {
-    const left = D + n(e);
-    if (left <= 14) todo.push([left <= 7, nameOf(e), left < 0 ? 'באיחור בשליחת הגלריה' : 'נשארו ' + left + ' ימים לשליחת הגלריה']);
-    if (n(e) >= -30 && n(e) <= -3 && !e.manual.taste && !(e.taste && e.taste.views > 0)) todo.push([n(e) <= -7, nameOf(e), 'לשלוח טעימה']);
-  });
-  // one line per wedding, as on the events screen
-  const by = {};
-  todo.forEach(([urgent, who, what]) => { const g = by[who] || (by[who] = [false, who, []]); g[0] = g[0] || urgent; g[2].push(what); });
-  todo.length = 0; Object.values(by).forEach(g => todo.push([g[0], g[1], g[2].join(' · ')]));
-  todo.sort((a, b) => b[0] - a[0]);
+  // exactly the list of the events screen (tasks.js), one line per wedding
+  TODAY = d.today; DELIVERY = D;
+  const todo = todoItems(d.events).map(i => [i.lvl === 'err', nameOf(i.e), i.t]);
 
   $('s-up').textContent = up.length; $('s-edit').textContent = edit.length;
   $('s-alb').textContent = alb.length + (d.lielOrphans || []).length; $('s-todo').textContent = todo.length;

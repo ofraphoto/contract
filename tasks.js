@@ -1,0 +1,63 @@
+// עֹפרה צלמת · "דורש טיפול": one list, shared by the home screen and the events screen.
+// Uses from the page: daysTo, TODAY, DELIVERY, isDelivered.
+const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
+const COPIED_UNTIL = '2026-12-08';                  // she confirmed: the cards of every wedding until this day were copied
+
+// the second shooter's name, and the price with VAT or not ("1,500 ₪ + מע"מ")
+function secondPay(e) {
+  const s = String(e.secondInfo || (e.form && e.form.second) || e.secondName || '');
+  const p = String(e.secondInfo || (e.form && e.form.second) || '').match(/(\d[\d,]*)\s*(.*)$/);
+  return { name: s.replace(/[\d+,.₪].*$/, '').trim(), price: p ? Number(p[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (p[2] ? ' ' + p[2].trim() : '') : '' };
+}
+function issues(e) {
+  const n = daysTo(e.date), m = e.manual, out = [];
+  // after the wedding: paying the second shooter and getting their receipt stay open until ticked
+  if (e.past && e.date >= AUTO_START) {
+    const sp = secondPay(e);
+    if (!m.secondPaid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: (sp.name ? 'לשלם ל' + sp.name : 'לשלם לצלם השני') + (sp.price ? ' · ' + sp.price : '') });
+    if (!m.secondReceipt) out.push({ lvl: 'warn', t: 'לקבל קבלה מ' + (sp.name || 'הצלם השני') });
+  }
+  if (e.form && e.form.date && e.form.date !== e.date)
+    out.push({ lvl: 'err', t: 'בטופס התאריך הוא ' + e.form.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
+  if (e.contract && e.contract.date && e.contract.date !== e.date)
+    out.push({ lvl: 'err', t: 'בחוזה התאריך הוא ' + e.contract.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
+  if (e.past && n >= -30 && n <= -3 && !m.taste && !(e.taste && e.taste.views > 0))
+    out.push({ lvl: n <= -7 ? 'err' : 'warn', t: e.taste ? 'הטעימה עלתה, עוד לא נצפתה' : 'לשלוח טעימה' });
+  if (!e.past) {
+    if (e.tentative) return out;
+    if (e.form && !e.contract && !m.paper) out.push({ lvl: 'warn', t: 'מילאו את הטופס, אפשר להשלים מחיר ולשלוח חוזה' });
+    if (!m.paid && n <= 1) out.push({ lvl: 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
+    // a questionnaire link was sent: an open task until they fill it; a contract: an open task until it is signed
+    if (!e.contract && !m.paper) { if (e.offer) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא מילא את השאלון' }); else if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
+    else if (e.contract && e.contract.status !== 'signed') out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא חתם על החוזה' });
+    if (e.contract && e.contract.comment) out.push({ lvl: 'err', t: 'הזוג כתב על החוזה: ' + e.contract.comment });
+    if (((e.contract && e.contract.status === 'signed') || m.paper) && !m.deposit) out.push({ lvl: 'warn', t: 'לבדוק שהמקדמה הועברה' });
+    if (!m.call && n <= 30) out.push({ lvl: n <= 7 ? 'err' : 'warn', t: 'שיחת תיאום עוד לא התקיימה' });
+    // from the moment the wedding is closed: a task until a second shooter is set
+    if (!(e.secondInfo || (e.form && e.form.second) || e.secondName)) out.unshift({ lvl: 'err', sec: true, t: 'לסגור צלם שני' });   // very urgent: first
+    if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
+  } else if (!isDelivered(e)) {
+    if (e.mac && e.mac.stuck) out.push({ lvl: 'err', t: 'נתקע במחשב: ' + e.mac.stuck });
+    const left = DELIVERY + n;
+    if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
+    else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
+    // only weddings the Mac automation follows, and only while there is no taste or gallery yet
+    if (!e.mac && !e.taste && !m.taste && !e.gallery && e.date >= AUTO_START && e.date > COPIED_UNTIL && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
+    if (!m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
+    if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
+    if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
+  }
+  return out;
+}
+
+/** The to-do list: one line per wedding (upcoming, and after the wedding until the gallery is sent). */
+function todoItems(ev) {
+  const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
+  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const items = [];
+  [...upcoming, ...after].forEach(e => { const is = issues(e); if (is.length)
+    items.push({ e, sec: is.some(i => i.sec), lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });
+  // weddings without a second shooter at the top, then the urgent ones
+  items.sort((a, b) => ((b.sec ? 1 : 0) - (a.sec ? 1 : 0)) || ((a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1)));
+  return items;
+}
