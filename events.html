@@ -96,6 +96,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Assistant:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="theme.css?v=2">
+<style>
+/* weddings still ahead vs. weddings that already happened: told apart at a glance */
+.ev.future { border-inline-start: 5px solid var(--accent); }
+.ev.past { background: #f2ede5; border-inline-start: 5px solid #c4ae94; box-shadow: none; }
+.ev.past .name { color: #5b5047; }
+.ev.past .st { background: rgba(255,255,255,.55); }
+#after-box h2, #albums-box h2, #done-box h2 { color: #8a7560; }
+#after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -320,7 +329,7 @@ function card(e, mode) {
   const n = daysTo(e.date);
   const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
   const dn = displayName(e);
-  let html = '<article class="ev" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' +
+  let html = '<article class="ev ' + (e.past ? 'past' : 'future') + '" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' +
     (dn !== e.name ? '<span class="when">ביומן: ' + esc(e.title || e.name) + '</span>' : '') +
     '<span class="when">' + niceDate(e.date) + (e.time && !e.past ? ' · ' + esc(e.time) : '') + (e.past ? ' · ' + rel(n) : '') + '</span>' + badge(e) + '</div>';
   const f = e.form;
@@ -386,7 +395,7 @@ function render() {
   $('albums-box').hidden = !albums.length && !lo.length;
   $('albums-count').textContent = '(' + (albums.length + lo.length) + ')';
   $('albums').innerHTML = albums.map(e => card(e, 'album')).join('') + lo.map(o =>
-    '<article class="ev" id="ev-' + esc(o.id) + '"><div class="top"><span class="name">' + esc(o.couple) + '</span>' +
+    '<article class="ev past" id="ev-' + esc(o.id) + '"><div class="top"><span class="name">' + esc(o.couple) + '</span>' +
     '<span class="when">' + (o.date ? 'חתונה ' + esc(o.date.split('-').reverse().join('.')) + ' · ' : '') + 'הוזמן בליאל #' + esc(o.no) + '</span></div>' +
     '<div class="steps"><span class="st done">אלבום הוזמן ' + new Date(o.ordered).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + '</span>' +
     '<button class="st now" data-ev="' + esc(o.id) + '" data-k="albumDone">אלבום נמסר</button></div></article>').join('');
@@ -421,7 +430,7 @@ document.addEventListener('click', ev => {
   const db = ev.target.closest('button[data-delev]');
   if (db) {
     const e = DATA.events.find(x => x.id === db.dataset.delev);
-    if (!confirm('למחוק את ' + displayName(e) + ' (' + e.date.split('-').reverse().join('.') + ')?\n\nזה מוחק את האירוע מהיומן, את השורה בגיליון התשובות, את החוזה (גם אם נחתם; ה-PDF נשאר בדרייב), את הלו"ז ואת הסימונים.\nאי אפשר לבטל.')) return;
+    if (!confirm('למחוק את ' + displayName(e) + ' (' + e.date.split('-').reverse().join('.') + ')?\n\nזה מוחק את האירוע מהיומן, את השורה בגיליון התשובות, את החוזה והטיוטה אם עוד לא נחתם (חוזה חתום נשאר), את הלו"ז ואת הסימונים.\nאי אפשר לבטל.')) return;
     db.disabled = true; db.textContent = 'מוחק…';
     api('delevent', { key: KEY, eventId: e.id }).then(() => {
       DATA.events = DATA.events.filter(x => x.id !== e.id); render(); toast('החתונה נמחקה');
