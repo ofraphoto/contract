@@ -103,6 +103,9 @@
 .ev.past .name { color: #5b5047; }
 .ev.past .st:not(.done):not(.now):not(.late) { background: rgba(255,255,255,.55); }   /* the ticked steps keep their colour, as on the coming weddings */
 #after-box h2, #albums-box h2, #done-box h2 { color: #8a7560; }
+.pubtag { font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 11px; cursor: pointer; border: 1px solid; }
+.pubtag.yes { background: var(--ok-soft); color: var(--ok); border-color: #c9dccd; }
+.pubtag.no { background: var(--err-soft); color: var(--err); border-color: #ecc5bc; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
 </head>
@@ -165,7 +168,7 @@ const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m
 const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
                 paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נשלחה',
                 albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
-                receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה', copied: 'כרטיסים הועתקו',
+                receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה', copied: 'כרטיסים הועתקו', noPublish: 'לא לפרסם',
                 secondPaid: 'תשלום לצלם שני', secondReceipt: 'קבלה מצלם שני' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
 // the couple's names from the booking form (the calendar title is often short, e.g. "מוריה")
@@ -342,7 +345,10 @@ function card(e, mode) {
   } else if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
-  html += '<div class="mynotes">' + mine.map((t, k) => '<span class="mynote">📝 ' + esc(t) +
+  // publishing the photos: allowed unless she marked otherwise (a click switches)
+  const pub = e.manual.noPublish ? '<button class="pubtag no" data-ev="' + esc(e.id) + '" data-k="noPublish" title="לחיצה מחזירה לאישור פרסום">🚫 לא לפרסם</button>'
+    : '<button class="pubtag yes" data-ev="' + esc(e.id) + '" data-k="noPublish" title="לחיצה מסמנת שלא לפרסם">✓ יש אישור פרסום</button>';
+  html += '<div class="mynotes">' + pub + mine.map((t, k) => '<span class="mynote">📝 ' + esc(t) +
     ' <button class="linkbtn x" data-delnote="' + esc(e.id) + '" data-k="' + k + '" title="מחיקת ההערה">✕</button></span>').join('') +
     '<button class="linkbtn" data-addnote="' + esc(e.id) + '">+ הערה</button>' +
     '<button class="linkbtn delev" data-delev="' + esc(e.id) + '" title="מחיקת החתונה מהיומן ומהמערכת">מחיקה</button></div>';
