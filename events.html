@@ -101,7 +101,7 @@
 .ev.future { border-inline-start: 5px solid var(--accent); }
 .ev.past { background: #f2ede5; border-inline-start: 5px solid #c4ae94; box-shadow: none; }
 .ev.past .name { color: #5b5047; }
-.ev.past .st { background: rgba(255,255,255,.55); }
+.ev.past .st:not(.done):not(.now):not(.late) { background: rgba(255,255,255,.55); }   /* the ticked steps keep their colour, as on the coming weddings */
 #after-box h2, #albums-box h2, #done-box h2 { color: #8a7560; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
