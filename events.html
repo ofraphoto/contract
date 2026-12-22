@@ -290,7 +290,7 @@ function postSteps(e) {
   // "סינון חזר" and "בדיקת עריכה" were taken off (her request); "אצל העורך" ticks itself when the catalog is in MEGA /יעל
   ['editor'].forEach(k => {
     if (g && !m[k]) { out.push({ cls: 'done', text: LABEL[k], auto: true }); return; }   // the gallery is already up
-    const done = !!m[k] || (k === 'editor' && !!w.editor_sent);         // the catalog was put in MEGA /יעל (the Mac sees it)
+    const done = !!m[k] || (k === 'editor' && !!(w.editor_sent || e.editorSent));         // the catalog was put in MEGA /יעל (the Mac sees it)
     out.push({ key: k, cls: done ? 'done' : (!open ? 'now' : '') });
     if (!done) open = true;
   });
