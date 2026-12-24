@@ -397,7 +397,7 @@ function card(e, mode) {
   if (f && f.prep) info.push('התארגנות: ' + f.prep);
   if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   // the planning call and the wedding-day schedule: one big button
-  const dayBtn = !e.project && (!e.past || e.hasDay) ? '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
+  const dayBtn = !e.project && !e.past ?   // only before the wedding '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
     (e.dayFinal ? '📋 סיכום שיחת התכנון והלו"ז' : e.hasDay ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
