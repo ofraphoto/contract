@@ -82,6 +82,10 @@
   .det dd { margin:0; font-weight:600; }
   .what.sun input { background:#fff4e3; color:#b0611e; font-weight:700; }
   .endrem { margin:14px 4px 8px; padding:10px 14px; background:#f7efe6; color:#8a5f3c; border-radius:12px; font-size:14px; line-height:1.5; }
+  .famline { display:flex; align-items:baseline; gap:8px; margin:5px 0; padding:8px 12px; background:#eaf2e6; border-radius:10px; cursor:text; }
+  .famline b { color:#3f7a3a; white-space:nowrap; font-size:15px; }
+  .famline textarea { flex:1; border:0 !important; background:transparent !important; padding:0 !important; margin:0; min-height:0; resize:none; overflow:hidden;
+    font:inherit; font-size:15px; line-height:1.5; color:#2f3a33; box-shadow:none !important; outline:none; }
   .sunic { font-size:22px; line-height:1; }
   .det .big { font-size:17px; font-weight:700; color:#2f3a33; }
   .det dt:nth-of-type(-n+3), .det dd:nth-of-type(-n+3) { padding-bottom:2px; }
@@ -163,7 +167,7 @@ const TEMPLATE = [
   { what: 'יציאה לאולם' },
   { what: 'מנוחה והתארגנות', place: 'venue' },
   { what: 'צילומי משפחת הכלה', place: 'venue', rem: 'מורכבות משפחתית, גזירת זמנים', kind: 'famBride' },
-  { what: 'צילומי משפחת החתן', place: 'venue', kind: 'famGroom' },
+  { what: 'צילומי משפחת החתן', place: 'venue', rem: 'מורכבות משפחתית, גזירת זמנים', kind: 'famGroom' },
   { what: 'קבלת פנים', place: 'venue', rem: 'האם יש כיסא כלה, איפה מכסה אותה' },
   { what: 'חופה', place: 'venue', rem: 'האם יש משהו שונה ומיוחד בטקס' },
   { what: 'חדר ייחוד', place: 'venue', rem: 'זמנים' },
@@ -360,7 +364,12 @@ function editor(eventId) {
     }
     return '';
   }
+  // the family shoots: the same reminder on both, and the family's line in green
+  const FAM_REM = 'מורכבות משפחתית, גזירת זמנים';
+  const famOf = r => r.kind === 'famBride' ? 'משפחת הכלה' : r.kind === 'famGroom' ? 'משפחת החתן' : '';
+  const remOf = r => famOf(r) ? FAM_REM : (r.rem && !/^המשך האירוע/.test(String(r.what || '').trim()) ? r.rem : '');
   function rowHtml(r, i) {
+    const fam = famOf(r);
     const travel = !/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim());   // a place only for the groom's and the bride's shoots
     const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;
     const sun = r.kind === 'sun' || /^שקיעה/.test(String(r.what || '').trim());   // the sunset: only its time, no notes           // the places she fills in for each wedding
@@ -368,11 +377,10 @@ function editor(eventId) {
     return '<div class="row" data-i="' + i + '">' +
       '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
         (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
-      '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem && !/^המשך האירוע/.test(String(r.what || '').trim()) ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
+      '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (remOf(r) ? '<span class="rem">' + esc(remOf(r)) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       (r.kind === 'sunset' ? '<div class="xtra"><span>🌅 שקיעה</span><input data-k="sunset" value="' + esc(r.sunset || '') + '" placeholder="מתי השקיעה"></div>' : '') +
-      (r.kind === 'famBride' ? '<div class="xtra"><span>משפחת הכלה</span>' + ta('fam', 'הורים, אחים ואחיות, סבים וסבתות…', 'big') + '</div>' : '') +
-      (r.kind === 'famGroom' ? '<div class="xtra"><span>משפחת החתן</span>' + ta('fam', 'הורים, אחים ואחיות, סבים וסבתות…', 'big') + '</div>' : '') +
+      (fam ? '<label class="famline"><b>' + fam + ':</b><textarea data-k="fam" rows="1" placeholder="הורים, אחים ואחיות, סבים וסבתות…">' + esc(r.fam || '') + '</textarea></label>' : '') +
       (sun ? '' : '<div class="mine">' + ta('mine', '📝 מה הם אמרו (רק אצלך)') + '</div>') +
       '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה לצלם השני" rows="1">' + esc(r.note) + '</textarea></div></div>' +
       '<div class="more">' + (r.note || sun ? '' : '<button class="linkbtn" data-addnote>+ הערה לצלם השני</button>') +
@@ -384,6 +392,9 @@ function editor(eventId) {
 
   function wire() {
     const tl = $('tl');
+    const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+    tl.querySelectorAll('.famline textarea').forEach(grow);
+    tl.addEventListener('input', ev => { if (ev.target.matches('.famline textarea')) grow(ev.target); });
     tl.addEventListener('input', ev => {
       const k = ev.target.dataset.k; if (!k || k === 't') return;
       const i = +ev.target.closest('.row').dataset.i; S.rows[i][k] = ev.target.value; save();
