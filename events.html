@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js"></script>
+<script src="tasks.js?v=3"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -375,7 +375,7 @@ function badge(e) {
     return '<span class="badge' + (n <= 7 ? ' warn' : '') + '">' + rel(n) + '</span>';
   }
   if (isDelivered(e)) return '<span class="badge ok">גלריה נשלחה ✓</span>';
-  const left = (e.project ? PROJECT_DAYS : DELIVERY) + n;
+  const left = (e.project ? (typeof PROJECT_DAYS === 'number' ? PROJECT_DAYS : 30) : DELIVERY) + n;
   const cls = left < 0 ? 'err' : left <= 14 ? 'warn' : '';
   return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים לשליחת הגלריה') + '</span>';
 }
