@@ -55,9 +55,15 @@
   .pc-sec.off .pc-t { color:var(--soft); text-decoration:line-through; }
   .pc-fam { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
   @media (max-width:560px) { .pc-fam { grid-template-columns:1fr; } }
-  .row { grid-template-columns: 80px 1fr; }
+  .row { grid-template-columns: 100px 1fr; }
   .row .time { display:flex; align-items:center; gap:0; }
-  .drag { cursor:grab; color:#9aa398; font-size:18px; letter-spacing:-3px; touch-action:none; user-select:none; -webkit-user-select:none; padding:8px 6px; margin-inline-start:-6px; }
+  .drag { cursor:grab; display:inline-flex; align-items:center; justify-content:center; width:30px; height:42px; margin-inline-end:6px; border-radius:9px;
+    background:#efe6da; color:#8a6544; font-size:22px; line-height:1; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .drag:active { cursor:grabbing; background:#e4d4c0; }
+  .tl.drag-on .row { transition:transform .18s ease; }
+  .tl.drag-on .row.dragging { transition:none; position:relative; z-index:20; background:#fff; border-radius:14px; border-top-color:transparent;
+    box-shadow:0 14px 34px rgba(60,45,30,.22), 0 0 0 2px #c9a27e; }
+  body.noselect, body.noselect * { user-select:none !important; -webkit-user-select:none !important; cursor:grabbing !important; }
   .row .time { display:grid; grid-template-columns:auto 1fr; align-items:center; }
   .row .time input { min-width:0; }
   .row .time input.bad { border-color:#d0574a !important; background:#fdecea !important; color:#b4533a; font-weight:700; }
@@ -353,7 +359,7 @@ function editor(eventId) {
     const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;           // the places she fills in for each wedding
     const ta = (k, ph, cls) => '<textarea data-k="' + k + '" rows="1"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '">' + esc(r[k] || '') + '</textarea>';
     return '<div class="row" data-i="' + i + '">' +
-      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⋮⋮</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
+      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
         (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
       '<div><div class="what"><input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
@@ -406,27 +412,51 @@ function editor(eventId) {
       draw(); const ins = document.querySelectorAll('.row .what input'); ins[ins.length - 1].focus();
     };
     $('gnote').oninput = e => { S.note = e.target.value; save(); };
+    // dragging a line: it lifts and follows the finger, the others slide aside to make room
     tl.querySelectorAll('.drag').forEach(h => h.addEventListener('pointerdown', ev => {
       ev.preventDefault();
-      const row = h.closest('.row'); row.classList.add('dragging');
-      const pid = ev.pointerId;
+      const pid = ev.pointerId, rows = [...tl.querySelectorAll('.row')], row = h.closest('.row'), from = rows.indexOf(row);
+      const sy0 = scrollY, y0 = ev.clientY;
+      const tops = rows.map(r => r.getBoundingClientRect().top + sy0), hs = rows.map(r => r.getBoundingClientRect().height), H = hs[from];
+      let to = from, lastY = y0, raf = 0;
+      tl.classList.add('drag-on'); row.classList.add('dragging'); document.body.classList.add('noselect');
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
       const noScroll = e => e.preventDefault();
       document.addEventListener('touchmove', noScroll, { passive: false });
+      const place = () => {
+        const dy = lastY - y0 + (scrollY - sy0);
+        row.style.transform = 'translateY(' + dy + 'px) scale(1.02)';
+        const mid = tops[from] + dy + H / 2;
+        let t = from;
+        for (let i = from + 1; i < rows.length; i++) if (mid > tops[i] + hs[i] / 2) t = i;
+        for (let i = from - 1; i >= 0; i--) if (mid < tops[i] + hs[i] / 2) t = i;
+        to = t;
+        rows.forEach((r, i) => { if (r === row) return;
+          r.style.transform = (i > from && i <= to) ? 'translateY(' + (-H) + 'px)' : (i < from && i >= to) ? 'translateY(' + H + 'px)' : ''; });
+      };
+      const edge = () => {                                     // near the top or bottom of the screen: the page scrolls by itself
+        raf = 0;
+        const v = lastY < 80 ? -Math.ceil((80 - lastY) / 6) : lastY > innerHeight - 80 ? Math.ceil((lastY - innerHeight + 80) / 6) : 0;
+        if (v) { scrollBy(0, v); place(); raf = requestAnimationFrame(edge); }
+      };
       const move = e => {
         if (e.pointerId !== pid) return;
-        e.preventDefault();
-        if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
-        const over = document.elementFromPoint(e.clientX, e.clientY), t = over && over.closest('.row');
-        if (t && t !== row && t.parentNode === tl) { const b = t.getBoundingClientRect(); tl.insertBefore(row, e.clientY < b.top + b.height / 2 ? t : t.nextSibling); }
+        e.preventDefault(); lastY = e.clientY; place();
+        if (!raf) raf = requestAnimationFrame(edge);
       };
       const up = e => {
         if (e && e.pointerId !== pid) return;
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         document.removeEventListener('touchmove', noScroll);
-        row.classList.remove('dragging');
-        const order = [...tl.querySelectorAll('.row')].map(r => +r.dataset.i);
-        if (order.some((v, k) => v !== k)) { S.rows = order.map(k => S.rows[k]); save(); }
-        draw();
+        if (raf) cancelAnimationFrame(raf);
+        document.body.classList.remove('noselect');
+        // drop: the line glides into its new place, then the list is redrawn in the new order
+        const dropY = (to > from ? rows.slice(from + 1, to + 1).reduce((s, r, k) => s + hs[from + 1 + k], 0) : -rows.slice(to, from).reduce((s, r, k) => s + hs[to + k], 0));
+        row.style.transition = 'transform .16s ease'; row.style.transform = 'translateY(' + dropY + 'px)';
+        setTimeout(() => {
+          if (to !== from) { const it = S.rows.splice(from, 1)[0]; S.rows.splice(to, 0, it); save(); }
+          draw();
+        }, 170);
       };
       addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     }));
