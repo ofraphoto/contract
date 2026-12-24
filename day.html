@@ -221,6 +221,7 @@ function editor(eventId) {
     D = d; S = d.schedule || null;
     let local = null; try { local = JSON.parse(ls(LK) || 'null'); } catch (e) {}
     if (local && local.S) { S = local.S; save(); }                   // changes that had not reached the server yet
+    if (upgrade()) save();                                            // schedules made before a template change get it too
     ls('lastDay', JSON.stringify({ id: eventId, name: d.name || '', at: Date.now() }));
     draw(); loadSun();
     const y = +(ls(PK) || 0); if (y) requestAnimationFrame(() => scrollTo(0, y));   // back where she stopped
@@ -255,6 +256,33 @@ function editor(eventId) {
         if (ch) save();
         if (S && S.rows && S.rows.length && !document.activeElement.closest('.row, .info')) { const y = scrollY; draw(); scrollTo(0, y); }
       }).catch(() => {});
+  }
+
+  // brings a schedule made with an older template up to date, keeping everything she wrote
+  function upgrade() {
+    if (!S || !S.rows || !S.rows.length) return false;
+    const R = S.rows, nm = r => String(r.what || '').trim(), at = re => R.findIndex(r => re.test(nm(r)));
+    const blank = (what, kind) => ({ t: '', what: what, where: '', who: '', note: '', rem: '', kind: kind || '', mine: '' });
+    let ch = false;
+    const RENAME = { 'צילומי משפחה?': 'צילומי משפחות', 'ריקודים 🥳': 'המשך האירוע', 'ריקודים': 'המשך האירוע' };
+    R.forEach(r => { if (RENAME[nm(r)]) { r.what = RENAME[nm(r)]; ch = true; } });
+    // a line taken out of the template goes, unless she wrote something in it
+    for (let i = R.length - 1; i >= 0; i--) if (nm(R[i]) === 'צילומי חוץ' && !R[i].mine && !R[i].note && !R[i].where && !R[i].t) { R.splice(i, 1); ch = true; }
+    // the sunset: after the bride's shoot (or before the reception)
+    if (at(/^שקיעה/) < 0) {
+      let k = at(/^צילומי כלה$/); if (k < 0) k = at(/^קבלת פנים/) - 1;
+      if (k >= 0) { R.splice(k + 1, 0, blank('שקיעה', 'sun')); ch = true; }
+    }
+    // the party: after the family photos that follow the chuppah, or before "המשך האירוע", or at the end
+    if (at(/^מסיבה/) < 0) {
+      const c = at(/^חופה/);
+      let k = R.findIndex((r, i) => i > c && /^צילומי משפחות$/.test(nm(r)));
+      if (k < 0) k = at(/^המשך האירוע/) - 1;
+      if (k < 0) k = R.length - 1;
+      R.splice(k + 1, 0, blank('מסיבה 💃🕺')); ch = true;
+    }
+    if (at(/^המשך האירוע/) < 0) { R.push(blank('המשך האירוע')); ch = true; }
+    return ch;
   }
 
   function fromTemplate() {
@@ -374,7 +402,7 @@ function editor(eventId) {
   }
 
   // a time earlier than the line before it (after midnight counts as the next day): returns that earlier line's time
-  const isSun = r => r.kind === 'sun' || /^שקיעה/.test(String(r.what || '').trim());
+  const isSun = r => r.kind === 'sun' || /^שקיעה/.test(String(r.what || '').trim());   // (also by name, so older schedules work)
   const sunNote = r => !D.sun ? '' : (r.t === D.sun.t
     ? 'אוטומטי · לפי Hebcal.com · ' + (D.sun.found ? esc(D.sun.where) : 'לפי ירושלים (לא מצאתי את האולם במפה)')
     : 'השקיעה לפי Hebcal.com: ' + D.sun.t + ' · <button class="linkbtn" data-sunfix>להחזיר</button>');
@@ -390,8 +418,10 @@ function editor(eventId) {
   }
   // the family shoots: the same reminder on both, and the family's line in green
   const FAM_REM = 'מורכבות משפחתית, גזירת זמנים';
-  const famOf = r => r.kind === 'famBride' ? 'משפחת הכלה' : r.kind === 'famGroom' ? 'משפחת החתן' : '';
-  const remOf = r => famOf(r) ? FAM_REM : (r.rem && !/^המשך האירוע/.test(String(r.what || '').trim()) ? r.rem : '');
+  // a line with a template name takes its reminder and kind from the template now, so changes reach every schedule
+  const tplOf = r => TEMPLATE.find(x => x.what === String(r.what || '').trim()) || null;
+  const famOf = r => { const k = (tplOf(r) || {}).kind || r.kind; return k === 'famBride' ? 'משפחת הכלה' : k === 'famGroom' ? 'משפחת החתן' : ''; };
+  const remOf = r => famOf(r) ? FAM_REM : (/^המשך האירוע/.test(String(r.what || '').trim()) ? '' : (tplOf(r) ? (tplOf(r).rem || '') : (r.rem || '')));
   function rowHtml(r, i) {
     const fam = famOf(r), nt = afterChuppah(S.rows)(i);
     const travel = !/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim());   // a place only for the groom's and the bride's shoots
