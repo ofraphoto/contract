@@ -67,6 +67,10 @@
   .xtra input { max-width:150px; border-color:var(--line); background:#fff; }
   .xtra textarea.big { min-height:46px; border-color:var(--line); background:#fff; }
   .mine textarea { font-size:14px; background:#fbfaf6; border:1px dashed #dcd5c8; min-height:34px; resize:vertical; margin-top:3px; }
+  .det { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:10px 0 14px; padding:12px 14px; background:#faf7f2; border-radius:12px; font-size:14px; }
+  .det dt { color:#8a8f88; white-space:nowrap; }
+  .det dd { margin:0; font-weight:600; }
+  .det .bad { color:#b4533a; }
   .doc h3 { font-family:var(--serif); font-weight:500; font-size:15px; color:var(--accent); margin:14px 0 2px; }
   .row .where.need input { background:#fbf3e9; }
   .row .where.need input::placeholder { color:#b5763a; font-weight:600; }
@@ -250,12 +254,35 @@ function editor(eventId) {
     $('reset').onclick = () => { if (confirm('להחליף את הלו"ז הנוכחי בתבנית החדשה, עם שעות ריקות?\nההערות משיחת התכנון נשארות.')) fromTemplate(); };
   }
 
+  // what she knows about the wedding: second shooter, contract, deposit, price, travel, publishing, phones…
+  function detailsHtml(sec) {
+    const X = D.details || {}, c = X.contract, f = D.form || {};
+    const money = v => { const s = String(v == null ? '' : v).trim(); if (!s) return ''; const n = Number(s.replace(/[,₪\s]/g, '')); return isNaN(n) ? s : n.toLocaleString('he-IL') + ' ₪'; };
+    const notes = (X.notes || []).join(' · ');
+    const noPub = X.noPublish || /לא\s*(ל?פרסם|להעלות)/.test(notes);
+    const travelN = c ? Number(String(c.travel || '').replace(/[^\d.]/g, '')) : 0;
+    const items = [
+      ['צלם שני', sec ? esc(String(D.secondInfo || f.second || D.secondName || '').replace(/צלם שני/g, '').replace(/\s+/g, ' ').trim()) : '<span class="bad">עוד לא נסגר</span>'],
+      ['חוזה', c ? esc({ signed: 'נחתם ✓', viewed: 'נצפה, עוד לא נחתם', created: 'נשלח, עוד לא נצפה' }[c.status] || '') : (X.paper ? 'חתום מחוץ למערכת ✓' : '<span class="bad">אין חוזה במערכת</span>')],
+      ['מקדמה', X.depositIn ? 'התקבלה ✓' + (c && c.deposit ? ' · ' + esc(money(c.deposit)) : '') : '<span class="bad">עוד לא התקבלה</span>' + (c && c.deposit ? ' · ' + esc(money(c.deposit)) : '')],
+      ['מחיר', c && (c.price || c.total) ? esc(money(c.price || c.total)) + (c.priceNote ? ' · ' + esc(c.priceNote) : '') : ''],
+      ['תוספת נסיעות', c ? (travelN ? esc(money(c.travel)) : 'אין') : ''],
+      ['שעות', c && c.hours ? esc(c.hours) + ' שעות' + (c.second ? ' · צלם שני ' + esc(c.second) + ' שעות' : '') : ''],
+      ['פרסום', noPub ? '<span class="bad">🚫 לא לפרסם בלי אישור</span>' : 'מותר לפרסם ✓'],
+      ['טלפונים', esc([f.phoneBride ? 'כלה ' + f.phoneBride : '', f.phoneGroom ? 'חתן ' + f.phoneGroom : ''].filter(Boolean).join(' · '))],
+      ['מהיומן', esc(notes)],
+      ['ההערות שלי', esc(X.myNotes || '')]
+    ].filter(([k, v]) => v);
+    return '<dl class="det">' + items.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
+  }
+
   function infoHtml() {
     const inf = (S && S.info) || {}, f = D.form || {};
     const sec = String(D.secondInfo || (D.form && D.form.second) || D.secondName || '').replace(/צלם שני/g, '').replace(/\s*\d.*$/, '').trim();
     const ta = (k, ph) => '<textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph || 'מה הם סיפרו…') + '">' + esc(inf[k] || '') + '</textarea>';
     let h = '<section class="card info"><b>שיחת התכנון</b><span class="muted"> · רק אצלך, לא נשלח לזוג ולא לצלם השני</span>' +
-      '<div class="pc-top"><div><span class="muted">צלם שני:</span> <b>' + esc(sec || 'עוד לא נסגר') + '</b></div>' +
+      detailsHtml(sec) +
+      '<div class="pc-top">' +
       '<label class="sec"><span>צלם וידאו</span>' + ta('video', 'שם וטלפון') + '</label>' +
       '<div><span class="muted">התארגנות:</span> <b>' + esc(f.prep || '—') + '</b></div>' +
       '<label class="sec"><span>כתובת ההתארגנות</span>' + ta('address', 'רחוב, מספר, עיר') + '</label></div>';
