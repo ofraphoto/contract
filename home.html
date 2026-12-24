@@ -131,6 +131,16 @@ const K = '#' + encodeURIComponent(KEY);
 const PAGES = { events: 'events.html' + K, contract: 'admin.html' + K, contracts: 'admin.html' + K };
 $('nav-home').href = 'home.html' + K; $('nav-ev').href = PAGES.events; $('nav-ct').href = PAGES.contract;
 document.querySelectorAll('[data-go]').forEach(a => a.href = PAGES[a.dataset.go]);
+// the planning call she was in, in the last 12 hours: one tap back to where she stopped
+try {
+  const ld = JSON.parse(localStorage.getItem('lastDay') || 'null');
+  if (ld && ld.id && Date.now() - ld.at < 12 * 3600e3) {
+    const a = document.createElement('a'); a.className = 'tile main'; a.style.cssText = 'display:flex;margin:12px 0';
+    a.href = 'day.html?event=' + encodeURIComponent(ld.id) + K;
+    a.innerHTML = '<span class="ic">🕐</span><span class="t">חזרה לשיחת התכנון' + (ld.name ? ' · ' + String(ld.name).replace(/[<>&"]/g, '') : '') + '</span><span class="d">בדיוק מאיפה שעצרת</span>';
+    document.getElementById('hello').after(a);
+  }
+} catch (e) {}
 
 // greeting + date
 const h = new Date().getHours();

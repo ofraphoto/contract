@@ -169,23 +169,44 @@ if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
 function editor(eventId) {
   const app = $('app');
   const K = '#' + encodeURIComponent(KEY);
-  let D = null, S = null, timer = null, saving = false, again = false;
+  let D = null, S = null, timer = null, saving = false, again = false, pending = false, ver = 0;
+  const LK = 'dayDraft:' + eventId, PK = 'dayPos:' + eventId;     // her unsaved changes, and where she was on the page
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
+  // leaving the page (home screen, another app, closing): send what is waiting right away
+  function flush() {
+    if (!pending || !S) return;
+    clearTimeout(timer); pending = false;
+    try { fetch(API, { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'daysave', key: KEY, eventId: eventId, schedule: S }) }); } catch (e) {}
+  }
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('scroll', () => { if (S) ls(PK, String(Math.round(scrollY))); }, { passive: true });
 
   app.innerHTML = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav><p class="muted">טוען…</p>';
   if (!eventId) { app.innerHTML += '<p>חסר אירוע. נכנסים לכאן מכרטיס החתונה במסך ניהול אירועים.</p>'; return; }
 
   api('day', { key: KEY, eventId: eventId }).then(d => {
-    D = d; S = d.schedule || null; draw();
+    D = d; S = d.schedule || null;
+    let local = null; try { local = JSON.parse(ls(LK) || 'null'); } catch (e) {}
+    if (local && local.S) { S = local.S; save(); }                   // changes that had not reached the server yet
+    ls('lastDay', JSON.stringify({ id: eventId, name: d.name || '', at: Date.now() }));
+    draw();
+    const y = +(ls(PK) || 0); if (y) requestAnimationFrame(() => scrollTo(0, y));   // back where she stopped
   }).catch(e => { app.querySelector('.muted').textContent = 'לא הצלחתי לטעון: ' + (e.message || e); });
 
   const pill = (t, err) => { let el = $('save'); if (!el) { el = document.createElement('div'); el.id = 'save'; el.className = 'save'; document.body.appendChild(el); } el.textContent = t; el.classList.toggle('err', !!err); };
   function save() {
-    clearTimeout(timer);
+    clearTimeout(timer); pending = true; ver++;
+    ls(LK, JSON.stringify({ S: S, at: Date.now() }));
     timer = setTimeout(() => {
+      pending = false;
       if (saving) { again = true; return; }
       saving = true; pill('שומר…');
+      const v = ver;
       api('daysave', { key: KEY, eventId: eventId, schedule: S }).then(r => {
         D.links = r.links; pill('נשמר ✓');
+        if (v === ver && !pending) ls(LK, null);
       }).catch(e => pill('לא נשמר: ' + (e.message || e), true))
         .finally(() => { saving = false; if (again) { again = false; save(); } });
     }, 900);
