@@ -386,16 +386,19 @@ document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches &
 
 function card(e, mode) {
   const n = daysTo(e.date);
-  const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
+  // the calendar's notes, without what the card already shows (second shooter, the venue, the preparation place)
+  const fv = e.form || {}, same = (a, b) => !!a && !!b && String(a).replace(/\s+/g, ' ').trim() === String(b).replace(/\s+/g, ' ').trim();
+  const notes = e.notes.filter(l => !/צלם שני/.test(l) && !/^התארגנות/.test(l.trim()) && !same(l, fv.venue) && !same(l, fv.prep) && !same(l, e.venue)).join(' · ');
   const dn = displayName(e);
   let html = '<article class="ev ' + (e.past ? 'past' : 'future') + (e.project ? ' proj' : '') + '" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' + (e.project ? '<span class="ptag">📷 ' + esc(e.ptype || 'צילומים') + '</span>' : '') +
     (dn !== e.name ? '<span class="when">ביומן: ' + esc(e.title || e.name) + '</span>' : '') +
     '<span class="when">' + niceDate(e.date) + (e.time && !e.past ? ' · ' + esc(e.time) : '') + (e.past ? ' · ' + rel(n) : '') + '</span>' + badge(e) + '</div>';
   const f = e.form;
   const info = [];
-  if (f && f.venue) info.push(f.venue);
-  if (f && f.prep) info.push('התארגנות: ' + f.prep);
-  if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
+  const venue = (f && f.venue) || e.venue;
+  if (venue) info.push((e.project ? 'מיקום: ' : 'מיקום החתונה: ') + venue);
+  if (f && f.prep) info.push('מיקום התארגנות: ' + f.prep);
+  if (info.length) html += '<div class="notes">' + esc(info.join(' • ')) + '</div>';
   // the planning call and the wedding-day schedule: one big button
   const ds = dayState(e);
   const dayBtn = !e.project && !e.past ? '<a class="daybtn' + (ds.final ? ' final' : ds.has ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
