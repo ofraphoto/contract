@@ -326,6 +326,7 @@ function editor(eventId) {
       detailsHtml(sec) +
       '<div class="pc-top">' +
       '<label class="sec"><span>צלם וידאו</span>' + ta('video', 'שם וטלפון') + '</label>' +
+      '<label class="sec"><span>מאיזה שלב צלם הווידאו מגיע</span>' + ta('videoFrom', 'למשל: מההתארגנות, מצילומי החוץ, מקבלת הפנים…') + '</label>' +
       '<div><span class="muted">התארגנות:</span> <b>' + esc(f.prep || '—') + '</b></div>' +
       '<label class="sec"><span>כתובת ההתארגנות</span>' + ta('address', 'רחוב, מספר, עיר') + '</label></div>';
     SECTIONS.forEach(([k, t, rem, extra]) => {
@@ -424,7 +425,6 @@ function editor(eventId) {
       const i = +ev.target.closest('.row').dataset.i;
       const t = normTime(ev.target.value), was = mins(S.rows[i].t);
       // the lines after it move with it, so the lengths of the steps stay as they were
-      if (was != null && mins(t) != null) S.rows.slice(i + 1).forEach(x => { if (mins(x.t) != null && !isSun(x)) x.t = hhmm(mins(x.t) + mins(t) - was); });   // the sunset stays
       ev.target.value = t; S.rows[i].t = t; save(); draw();
     });
     tl.addEventListener('click', ev => {
