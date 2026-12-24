@@ -74,6 +74,10 @@
   .det { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:10px 0 14px; padding:12px 14px; background:#faf7f2; border-radius:12px; font-size:14px; }
   .det dt { color:#8a8f88; white-space:nowrap; }
   .det dd { margin:0; font-weight:600; }
+  .det .big { font-size:17px; font-weight:700; color:#2f3a33; }
+  .det dt:nth-of-type(-n+3), .det dd:nth-of-type(-n+3) { padding-bottom:2px; }
+  .det dd:nth-of-type(3) { padding-bottom:8px; margin-bottom:4px; }
+  .det { font-size:15px; }
   .det .bad { color:#b4533a; }
   .doc h3 { font-family:var(--serif); font-weight:500; font-size:15px; color:var(--accent); margin:14px 0 2px; }
   .row .where.need input { background:#fbf3e9; }
@@ -266,6 +270,9 @@ function editor(eventId) {
     const noPub = X.noPublish || /לא\s*(ל?פרסם|להעלות)/.test(notes);
     const travelN = c ? Number(String(c.travel || '').replace(/[^\d.]/g, '')) : 0;
     const items = [
+      ['תאריך', '<span class="big">' + esc(niceDate(D.date)) + (D.time ? ' · ' + esc(D.time) : '') + '</span>'],
+      ['אולם', '<span class="big">' + esc(f.venue || D.venue || '—') + '</span>'],
+      ['התארגנות', '<span class="big">' + esc(f.prep || '—') + '</span>' + (D.form && S && S.info && S.info.address ? ' · ' + esc(S.info.address) : '')],
       ['צלם שני', sec ? esc(String(D.secondInfo || f.second || D.secondName || '').replace(/צלם שני/g, '').replace(/\s+/g, ' ').trim()) : '<span class="bad">עוד לא נסגר</span>'],
       ['חוזה', c ? esc({ signed: 'נחתם ✓', viewed: 'נצפה, עוד לא נחתם', created: 'נשלח, עוד לא נצפה' }[c.status] || '') : (X.paper ? 'חתום מחוץ למערכת ✓' : '<span class="bad">אין חוזה במערכת</span>')],
       ['מקדמה', X.depositIn ? 'התקבלה ✓' + (c && c.deposit ? ' · ' + esc(money(c.deposit)) : '') : '<span class="bad">עוד לא התקבלה</span>' + (c && c.deposit ? ' · ' + esc(money(c.deposit)) : '')],
