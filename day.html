@@ -229,7 +229,7 @@ function editor(eventId) {
 
   function infoHtml() {
     const inf = (S && S.info) || {}, f = D.form || {};
-    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d.*$/, '').trim();
+    const sec = String(D.secondInfo || (D.form && D.form.second) || D.secondName || '').replace(/צלם שני/g, '').replace(/\s*\d.*$/, '').trim();
     const ta = (k, ph) => '<textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph || 'מה הם סיפרו…') + '">' + esc(inf[k] || '') + '</textarea>';
     let h = '<section class="card info"><b>שיחת התכנון</b><span class="muted"> · רק אצלך, לא נשלח לזוג ולא לצלם השני</span>' +
       '<div class="pc-top"><div><span class="muted">צלם שני:</span> <b>' + esc(sec || 'עוד לא נסגר') + '</b></div>' +
@@ -358,7 +358,7 @@ function editor(eventId) {
   function drawShare() {
     const box = $('share'); if (!box) return;
     const f = D.form || {};
-    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d.*$/, '');
+    const sec = String(D.secondInfo || (D.form && D.form.second) || D.secondName || '').replace(/צלם שני/g, '').replace(/\s*\d.*$/, '');
     const bride = phoneWa(f.phoneBride);
     box.innerHTML = '<b>שליחה בוואטסאפ</b><p class="muted" style="margin:2px 0 10px">הלו"ז נכנס להודעה עצמה, כמו שהוא עכשיו. הזוג מקבל שעות, מה ואיפה. הצלם השני מקבל גם הערות, כתובות וטלפונים. הפרטים משיחת התכנון לא נשלחים. ההודעה נפתחת בוואטסאפ ואת שולחת.</p>' +
       '<div class="share"><button class="btn wa" id="sh-second">💬 לצלם השני' + (sec ? ' (' + esc(first(sec)) + ')' : '') + '</button>' +
@@ -376,7 +376,7 @@ function editor(eventId) {
   function message(forCouple) {
     const f = D.form || {};
     const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
-    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d.*$/, '');
+    const sec = String(D.secondInfo || (D.form && D.form.second) || D.secondName || '').replace(/צלם שני/g, '').replace(/\s*\d.*$/, '');
     const rows = ((S && S.rows) || []).filter(r => r.t || r.what);
     const L = [];
     if (forCouple) L.push('היי ' + (first(f.bride) || '') + ',', 'הנה הלו"ז שבנינו ליום שלכם, ' + niceDate(D.date) + ':', '');
