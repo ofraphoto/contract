@@ -248,6 +248,7 @@ function editor(eventId) {
   function save() {
     clearTimeout(timer); pending = true; ver++;
     ls(LK, JSON.stringify({ S: S, at: Date.now() }));
+    ls('dayState:' + eventId, JSON.stringify({ has: !!(S && S.rows && S.rows.length), final: !!(S && S.final), at: Date.now() }));   // the card on the board, right away
     timer = setTimeout(() => {
       pending = false;
       if (saving) { again = true; return; }

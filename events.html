@@ -397,8 +397,9 @@ function card(e, mode) {
   if (f && f.prep) info.push('התארגנות: ' + f.prep);
   if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   // the planning call and the wedding-day schedule: one big button
-  const dayBtn = !e.project && !e.past ? '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
-    (e.dayFinal ? '📋 סיכום שיחת התכנון והלו"ז' : e.hasDay ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
+  const ds = dayState(e);
+  const dayBtn = !e.project && !e.past ? '<a class="daybtn' + (ds.final ? ' final' : ds.has ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
+    (ds.final ? '📋 סיכום שיחת התכנון והלו"ז' : ds.has ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
   // publishing the photos: allowed unless she marked otherwise (a click switches)
@@ -616,11 +617,21 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 const PENDING = {};                                 // selections made in the last 2 minutes win over a reload
 // fast open: show the last data saved on this device at once, then refresh from the server in the background
 const CK = 'ofra_events_v1', FP = KEY.length + ':' + KEY.slice(-4);
-function cached() { try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.fp === FP && c.d) { const n = new Date(); c.d.today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); return c.d; } } catch (e) {} return null; }
+// the planning page leaves a note when it saves: newer than the board's data, it decides the card's button
+let DATA_AT = 0, CACHED_AT = 0;
+function dayState(e) {
+  try { const o = JSON.parse(localStorage.getItem('dayState:' + e.id) || 'null'); if (o && o.at > DATA_AT) return { has: !!o.has, final: !!o.final }; } catch (x) {}
+  return { has: !!e.hasDay, final: !!e.dayFinal };
+}
+// back from the planning page (the browser may show the page as it was): draw it again with the notes
+addEventListener('pageshow', ev => { if (ev.persisted && DATA) render(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DATA) render(); });
+function cached() { try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.fp === FP && c.d) { CACHED_AT = c.t || 0; const n = new Date(); c.d.today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); return c.d; } } catch (e) {} return null; }
 function keep(d) { try { localStorage.setItem(CK, JSON.stringify({ fp: FP, t: Date.now(), d: d })); } catch (e) {} }
 function syncing(on) { let el = $('sync'); if (!el) { el = document.createElement('div'); el.id = 'sync'; el.className = 'sync'; el.textContent = 'מתעדכן…'; document.body.appendChild(el); } el.classList.toggle('show', !!on); }
 function load() {
   syncing(true);
+  const reqAt = Date.now();
   return api('events', { key: KEY }).finally(() => syncing(false)).then(d => {
     keep(JSON.parse(JSON.stringify(d)));
     Object.keys(PENDING).forEach(pk => {
@@ -628,11 +639,11 @@ function load() {
       if (Date.now() - p.t > 120000) { delete PENDING[pk]; return; }
       const ev = d.events.find(x => x.id === id); if (ev) ev.manual[k] = p.v;
     });
-    DATA = d; TODAY = d.today; DELIVERY = d.deliveryDays || 60; render();
+    DATA = d; DATA_AT = reqAt; TODAY = d.today; DELIVERY = d.deliveryDays || 60; render();
   });
 }
 const FIRST = cached();
-if (FIRST) { DATA = FIRST; TODAY = FIRST.today; DELIVERY = FIRST.deliveryDays || 60; render(); }
+if (FIRST) { DATA = FIRST; DATA_AT = CACHED_AT; TODAY = FIRST.today; DELIVERY = FIRST.deliveryDays || 60; render(); }
 load().catch(e => {
   if (FIRST) { toast('לא הצלחתי לרענן: ' + (e.message || e)); return; }
   document.querySelector('.wrap').innerHTML = '<nav><a href="home.html#' + esc(encodeURIComponent(KEY)) + '">בית</a><a class="on">ניהול אירועים</a><a href="admin.html#' + esc(encodeURIComponent(KEY)) + '">חוזים</a></nav>' +
