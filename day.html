@@ -57,7 +57,10 @@
   @media (max-width:560px) { .pc-fam { grid-template-columns:1fr; } }
   .row { grid-template-columns: 80px 1fr; }
   .row .time { display:flex; align-items:center; gap:0; }
-  .drag { cursor:grab; color:#b3bab2; font-size:15px; letter-spacing:-2px; touch-action:none; user-select:none; -webkit-user-select:none; padding:6px 4px; }
+  .drag { cursor:grab; color:#9aa398; font-size:18px; letter-spacing:-3px; touch-action:none; user-select:none; -webkit-user-select:none; padding:8px 6px; margin-inline-start:-6px; }
+  .row .time { flex-wrap:wrap; }
+  .row .time input.bad { border-color:#d0574a !important; background:#fdecea !important; color:#b4533a; font-weight:700; }
+  .tbad { width:100%; font-size:11px; color:#b4533a; text-align:center; line-height:1.2; margin-top:2px; }
   .row.dragging { opacity:.55; background:#f2f5f0; border-radius:12px; }
   .row .what { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
   .row .what input { flex:1 1 170px; width:auto; }
@@ -327,12 +330,23 @@ function editor(eventId) {
     });
   }
 
+  // a time earlier than the line before it (after midnight counts as the next day): returns that earlier line's time
+  function early(i) {
+    const m = mins(S.rows[i].t); if (m == null) return '';
+    for (let k = i - 1; k >= 0; k--) {
+      const p = mins(S.rows[k].t); if (p == null) continue;
+      const mm = (m < 360 && p >= 1080) ? m + 1440 : m;
+      return mm < p ? S.rows[k].t : '';
+    }
+    return '';
+  }
   function rowHtml(r, i) {
     const travel = /^(נסיעה|יציאה)/.test(r.what) && !r.where;              // a drive: no place needed
     const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;           // the places she fills in for each wedding
     const ta = (k, ph, cls) => '<textarea data-k="' + k + '" rows="1"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '">' + esc(r[k] || '') + '</textarea>';
     return '<div class="row" data-i="' + i + '">' +
-      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⋮⋮</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"></div>' +
+      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⋮⋮</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
+        (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
       '<div><div class="what"><input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       (r.kind === 'sunset' ? '<div class="xtra"><span>🌅 שקיעה</span><input data-k="sunset" value="' + esc(r.sunset || '') + '" placeholder="מתי השקיעה"></div>' : '') +
@@ -360,8 +374,6 @@ function editor(eventId) {
       // the lines after it move with it, so the lengths of the steps stay as they were
       if (was != null && mins(t) != null) S.rows.slice(i + 1).forEach(x => { if (mins(x.t) != null) x.t = hhmm(mins(x.t) + mins(t) - was); });
       ev.target.value = t; S.rows[i].t = t; save(); draw();
-      const before = S.rows.map(r => r.t).join();
-      sortRows(); if (S.rows.map(r => r.t).join() !== before) draw();
     });
     tl.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
@@ -389,19 +401,26 @@ function editor(eventId) {
     tl.querySelectorAll('.drag').forEach(h => h.addEventListener('pointerdown', ev => {
       ev.preventDefault();
       const row = h.closest('.row'); row.classList.add('dragging');
-      try { h.setPointerCapture(ev.pointerId); } catch (e) {}
+      const pid = ev.pointerId;
+      const noScroll = e => e.preventDefault();
+      document.addEventListener('touchmove', noScroll, { passive: false });
       const move = e => {
+        if (e.pointerId !== pid) return;
+        e.preventDefault();
+        if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
         const over = document.elementFromPoint(e.clientX, e.clientY), t = over && over.closest('.row');
         if (t && t !== row && t.parentNode === tl) { const b = t.getBoundingClientRect(); tl.insertBefore(row, e.clientY < b.top + b.height / 2 ? t : t.nextSibling); }
       };
-      const up = () => {
-        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+      const up = e => {
+        if (e && e.pointerId !== pid) return;
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        document.removeEventListener('touchmove', noScroll);
         row.classList.remove('dragging');
         const order = [...tl.querySelectorAll('.row')].map(r => +r.dataset.i);
         if (order.some((v, k) => v !== k)) { S.rows = order.map(k => S.rows[k]); save(); }
         draw();
       };
-      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+      addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     }));
   }
 
