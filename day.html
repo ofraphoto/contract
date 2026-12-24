@@ -44,6 +44,17 @@
   .info .sec { display:block; margin-top:10px; }
   .info .sec span { display:block; font-size:13px; font-weight:600; color:var(--accent); margin-bottom:2px; }
   .info textarea { background:#f9f9f6; border-color:var(--line); resize:none; overflow:hidden; min-height:44px; }
+  .pc-top { display:flex; flex-wrap:wrap; gap:4px 18px; margin:10px 0 2px; padding:10px 12px; background:var(--accent-soft); border-radius:14px; }
+  .pc-top .sec { flex:1 1 100%; margin-top:4px; }
+  .pc-sec { border-top:1px solid var(--line); padding-top:10px; margin-top:12px; }
+  .pc-h { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+  .pc-t { font-family:var(--serif); font-weight:500; font-size:17px; }
+  .pc-r { font-size:13px; color:#a0785a; background:#f7efe6; padding:1px 10px; border-radius:99px; }
+  .pc-x { margin-inline-start:auto; }
+  .pc-sun { max-width:260px; }
+  .pc-sec.off .pc-t { color:var(--soft); text-decoration:line-through; }
+  .pc-fam { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  @media (max-width:560px) { .pc-fam { grid-template-columns:1fr; } }
   .doc h3 { font-family:var(--serif); font-weight:500; font-size:15px; color:var(--accent); margin:14px 0 2px; }
   .row .where.need input { background:#fbf3e9; }
   .row .where.need input::placeholder { color:#b5763a; font-weight:600; }
@@ -110,18 +121,28 @@ function normTime(v) {
 const TEMPLATE = [
   ['עֹפרה מגיעה לכלה', 10, 'prep'], ['צילומי התארגנות', 90, 'prep'], ['נסיעה לצילומים', 30], ['צילומי חתן', 30], ['צילומי כלה', 60],
   ['נסיעה לאולם', 30], ['צילומי משפחת החתן', 30, 'venue'], ['צילומי משפחת הכלה', 30, 'venue'], ['קבלת פנים', 60, 'venue'],
-  ['כיסא כלה', 15, 'venue'], ['חופה', 60, 'venue'], ['צילומי זוגיות', 20, 'venue'], ['מנה ראשונה', 40, 'venue'], ['סבב ריקודים ראשון', 60, 'venue'],
+  ['כיסא כלה', 15, 'venue'], ['חופה', 60, 'venue'], ['צילומי משפחות אחרי החופה', 20, 'venue'], ['צילומי זוגיות', 20, 'venue'], ['מנה ראשונה', 40, 'venue'], ['סבב ריקודים ראשון', 60, 'venue'],
   ['מנה שניה', 40, 'venue'], ['סבב ריקודים שני', 60, 'venue']
 ];
 
-// what she writes down in the planning call: hers only, not on the shared pages
-const INFO = [
-  ['families', 'הרכבי המשפחות', 'מי בכל צד: הורים, אחים, סבים… ומה חשוב לצלם'],
-  ['bride', 'מה חשוב לכלה', ''],
-  ['parents', 'מה חשוב להורים', ''],
-  ['video', 'צלם הווידאו', 'שם וטלפון'],
-  ['address', 'כתובת מלאה', 'התארגנות, לוקיישן, אולם']
+// the planning call, in the order she talks with the couple: each part has her reminder (what to ask / tell)
+// and an open field for what they said. Hers only: never in the messages to the couple or the second shooter.
+const SECTIONS = [
+  ['intro', 'היכרות', ''],
+  ['dayflow', 'הסבר על מבנה היום', ''],
+  ['prep', 'התארגנות', 'צ׳ק ליסט, הזמנות?, זמן לבישת שמלה'],
+  ['outdoor', 'צילומי חוץ', 'כמות מלווים ומלוות, אווירה, לוקיישן', 'sunset'],
+  ['fam1', 'צילומי משפחות (לפני קבלת הפנים)', 'מורכבות משפחתית, גזירת זמנים', 'families'],
+  ['reception', 'קבלת פנים', 'האם יש כיסא כלה, איפה מכסה אותה'],
+  ['chuppah', 'חופה', 'האם יש משהו שונה ומיוחד בטקס'],
+  ['after', 'אחרי החופה', 'זמנים'],
+  ['coupleShoot', 'צילומי זוגיות', 'אווירה, להנמיך ציפיות'],
+  ['fam2', 'צילומי משפחות (אחרי החופה)', '', 'skip'],
+  ['rest', 'המשך האירוע', '']
 ];
+const FAM2_ROW = 'צילומי משפחות אחרי החופה';
+// notes written with the earlier version of the page: still shown when they have text
+const OLD_INFO = [['families', 'הרכבי המשפחות'], ['bride', 'מה חשוב לכלה'], ['parents', 'מה חשוב להורים']];
 
 if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
 
@@ -154,7 +175,7 @@ function editor(eventId) {
   function fromTemplate(start) {
     const f = D.form || {}, venue = f.venue || D.venue || '';
     let cur = mins(start);
-    S = { rows: TEMPLATE.map(([what, dur, place]) => {
+    S = { rows: TEMPLATE.filter(x => !(S && S.info && S.info.fam2Off && x[0] === FAM2_ROW)).map(([what, dur, place]) => {
       const t = cur; cur += dur;
       return { t: hhmm(t), what: what, where: place === 'prep' ? (f.prep || '') : place === 'venue' ? venue : '', who: '', note: '' };
     }), note: '', info: (S && S.info) || {} };
@@ -190,9 +211,30 @@ function editor(eventId) {
   }
 
   function infoHtml() {
-    const inf = (S && S.info) || {};
-    return '<section class="card info"><b>משיחת התכנון</b><span class="muted"> · רק אצלך</span>' + INFO.map(([k, t, ph]) =>
-      '<label class="sec"><span>' + t + '</span><textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph) + '">' + esc(inf[k] || '') + '</textarea></label>').join('') + '</section>';
+    const inf = (S && S.info) || {}, f = D.form || {};
+    const sec = String(D.secondInfo || D.secondName || '').replace(/\s*\d.*$/, '').trim();
+    const ta = (k, ph) => '<textarea data-info="' + k + '" rows="2" placeholder="' + esc(ph || 'מה הם סיפרו…') + '">' + esc(inf[k] || '') + '</textarea>';
+    let h = '<section class="card info"><b>שיחת התכנון</b><span class="muted"> · רק אצלך, לא נשלח לזוג ולא לצלם השני</span>' +
+      '<div class="pc-top"><div><span class="muted">צלם שני:</span> <b>' + esc(sec || 'עוד לא נסגר') + '</b></div>' +
+      '<label class="sec"><span>צלם וידאו</span>' + ta('video', 'שם וטלפון') + '</label>' +
+      '<div><span class="muted">התארגנות:</span> <b>' + esc(f.prep || '—') + '</b></div>' +
+      '<label class="sec"><span>כתובת ההתארגנות</span>' + ta('address', 'רחוב, מספר, עיר') + '</label></div>';
+    SECTIONS.forEach(([k, t, rem, extra]) => {
+      const off = extra === 'skip' && inf.fam2Off;
+      h += '<div class="pc-sec' + (off ? ' off' : '') + '"><div class="pc-h"><span class="pc-t">' + t + '</span>' +
+        (rem ? '<span class="pc-r">' + esc(rem) + '</span>' : '') +
+        (extra === 'skip' ? '<button class="ico pc-x" data-fam2="' + (off ? 'on' : 'off') + '" title="' + (off ? 'להחזיר לשיחה וללו״ז' : 'להוריד מהלו״ז') + '">' + (off ? '↩' : '✕') + '</button>' : '') + '</div>';
+      if (off) h += '<div class="muted">הוסר מהלו"ז. אפשר להחזיר ב-↩</div>';
+      else if (extra === 'families') h += ta(k) + '<div class="pc-fam"><label class="sec"><span>משפחת הכלה</span>' + ta('famBride', 'הורים, אחים ואחיות, סבים וסבתות…') +
+        '</label><label class="sec"><span>משפחת החתן</span>' + ta('famGroom', 'הורים, אחים ואחיות, סבים וסבתות…') + '</label></div>';
+      else if (extra === 'sunset') h += ta(k) + '<label class="sec pc-sun"><span>שקיעה</span>' + ta('sunset', 'מתי השקיעה ביום החתונה') + '</label>';
+      else h += ta(k);
+      h += '</div>';
+    });
+    const old = OLD_INFO.filter(([k]) => String(inf[k] || '').trim());
+    if (old.length) h += '<div class="pc-sec"><div class="pc-h"><span class="pc-t">הערות מהגרסה הקודמת</span></div>' +
+      old.map(([k, t]) => '<label class="sec"><span>' + t + '</span>' + ta(k) + '</label>').join('') + '</div>';
+    return h + '</section>';
   }
   function wireInfo() {
     document.querySelectorAll('textarea[data-info]').forEach(ta => {
@@ -203,6 +245,18 @@ function editor(eventId) {
         if (!S) S = { rows: [], note: '', info: {} };
         S.info = S.info || {}; S.info[ta.dataset.info] = ta.value; save();
       });
+    });
+    document.querySelectorAll('[data-fam2]').forEach(b => b.onclick = () => {
+      if (!S) S = { rows: [], note: '', info: {} };
+      S.info = S.info || {}; S.rows = S.rows || [];
+      const off = b.dataset.fam2 === 'off';
+      S.info.fam2Off = off;
+      if (off) S.rows = S.rows.filter(r => r.what !== FAM2_ROW);
+      else if (S.rows.length && !S.rows.some(r => r.what === FAM2_ROW)) {     // back in, right after the chuppah
+        const i = S.rows.findIndex(r => r.what === 'חופה'), next = S.rows[i + 1];
+        if (i >= 0) S.rows.splice(i + 1, 0, { t: next ? next.t : '', what: FAM2_ROW, where: S.rows[i].where || '', who: '', note: '' });
+      }
+      draw(); save();
     });
   }
 
