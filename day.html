@@ -81,6 +81,7 @@
   .det dt { color:#8a8f88; white-space:nowrap; }
   .det dd { margin:0; font-weight:600; }
   .what.sun input { background:#fff4e3; color:#b0611e; font-weight:700; }
+  .endrem { margin:14px 4px 8px; padding:10px 14px; background:#f7efe6; color:#8a5f3c; border-radius:12px; font-size:14px; line-height:1.5; }
   .sunic { font-size:22px; line-height:1; }
   .det .big { font-size:17px; font-weight:700; color:#2f3a33; }
   .det dt:nth-of-type(-n+3), .det dd:nth-of-type(-n+3) { padding-bottom:2px; }
@@ -168,7 +169,7 @@ const TEMPLATE = [
   { what: 'חדר ייחוד', place: 'venue', rem: 'זמנים' },
   { what: 'צילומי זוגיות', place: 'venue', rem: 'אווירה, להנמיך ציפיות' },
   { what: 'צילומי משפחות', place: 'venue' },
-  { what: 'המשך האירוע', place: 'venue', rem: 'שיעורי בית: לשאול את ההורים איזה תמונות חשובות להם, אם יש אורחים מיוחדים וכו׳, למנות אח אחראי תמונות' }
+  { what: 'המשך האירוע', place: 'venue' }
 ];
 
 // the planning call, in the order she talks with the couple: each part has her reminder (what to ask / tell)
@@ -178,6 +179,8 @@ const SECTIONS = [
   ['dayflow', 'הסבר על מבנה היום', '']
 ];
 const FAM2_ROW = 'צילומי משפחות';
+// her reminder at the end of the call, above the general notes
+const END_REMINDER = 'שיעורי בית: לשאול את ההורים איזה תמונות חשובות להם, אם יש אורחים מיוחדים וכו׳, למנות אח אחראי תמונות';
 // notes written in earlier versions of the page: still shown when they have text
 const OLD_INFO = [['prep', 'התארגנות'], ['outdoor', 'צילומי חוץ'], ['sunset', 'שקיעה'], ['fam1', 'צילומי משפחות'], ['famBride', 'משפחת הכלה'], ['famGroom', 'משפחת החתן'],
   ['reception', 'קבלת פנים'], ['chuppah', 'חופה'], ['after', 'אחרי החופה'], ['coupleShoot', 'צילומי זוגיות'], ['fam2', 'צילומי משפחות אחרי החופה'], ['rest', 'המשך האירוע'],
@@ -263,6 +266,7 @@ function editor(eventId) {
     h += '<section class="card"><div class="tl" id="tl">' + S.rows.map((r, i) => rowHtml(r, i)).join('') + '</div>' +
       '<button class="add" id="add">+ הוספת שורה</button>' +
       '<div style="text-align:center;margin-top:10px"><button class="linkbtn" id="reset">↺ להתחיל את הלו"ז מחדש מהתבנית (שעות ריקות)</button></div></section>' +
+      '<div class="endrem">📌 ' + esc(END_REMINDER) + '</div>' +
       '<section class="card"><b>הערות כלליות</b><textarea id="gnote" placeholder="רשימת צילומים חשובה, בקשות מיוחדות, חניה…" rows="3">' + esc(S.note || '') + '</textarea></section>' +
       '<section class="card" id="share"></section>';
     app.innerHTML = h;
@@ -364,7 +368,7 @@ function editor(eventId) {
     return '<div class="row" data-i="' + i + '">' +
       '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
         (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
-      '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
+      '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem && !/^המשך האירוע/.test(String(r.what || '').trim()) ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       (r.kind === 'sunset' ? '<div class="xtra"><span>🌅 שקיעה</span><input data-k="sunset" value="' + esc(r.sunset || '') + '" placeholder="מתי השקיעה"></div>' : '') +
       (r.kind === 'famBride' ? '<div class="xtra"><span>משפחת הכלה</span>' + ta('fam', 'הורים, אחים ואחיות, סבים וסבתות…', 'big') + '</div>' : '') +
