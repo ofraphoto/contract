@@ -620,7 +620,7 @@ const CK = 'ofra_events_v1', FP = KEY.length + ':' + KEY.slice(-4);
 // the planning page leaves a note when it saves: newer than the board's data, it decides the card's button
 let DATA_AT = 0, CACHED_AT = 0;
 function dayState(e) {
-  try { const o = JSON.parse(localStorage.getItem('dayState:' + e.id) || 'null'); if (o && o.at > DATA_AT) return { has: !!o.has, final: !!o.final }; } catch (x) {}
+  try { const o = JSON.parse(localStorage.getItem('dayState:' + e.id) || 'null'); if (o && o.at > (Date.parse(e.dayUpdated || '') || 0)) return { has: !!o.has, final: !!o.final }; } catch (x) {}
   return { has: !!e.hasDay, final: !!e.dayFinal };
 }
 // back from the planning page (the browser may show the page as it was): draw it again with the notes
