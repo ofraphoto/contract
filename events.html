@@ -106,6 +106,26 @@
 .pubtag { font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 11px; cursor: pointer; border: 1px solid; }
 .pubtag.yes { background: var(--ok-soft); color: var(--ok); border-color: #c9dccd; }
 .pubtag.no { background: var(--err-soft); color: var(--err); border-color: #ecc5bc; }
+.daybtn { display:block; text-align:center; margin:12px 0 4px; padding:13px 16px; border-radius:14px; font-size:16.5px; font-weight:700;
+  text-decoration:none; background:var(--accent); color:#fff; box-shadow:0 3px 10px rgba(0,0,0,.08); }
+.daybtn.has { background:#fff; color:var(--accent); border:2px solid var(--accent); }
+.daybtn.final { background:#eaf2e6; color:#3f7a3a; border:2px solid #b9d3b2; }
+.stepbox { margin-top:10px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.6); }
+.stepbox > summary { list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:9px 12px; font-size:14px; }
+.stepbox > summary::-webkit-details-marker { display:none; }
+.stepbox > summary::after { content:'▾'; margin-inline-start:auto; color:var(--soft); transition:transform .15s; }
+.stepbox[open] > summary::after { transform:rotate(180deg); }
+.stepbox .sb-t { font-weight:600; }
+.stepbox .sb-n { color:var(--soft); font-size:13px; }
+.stepbox .sb-bar { width:70px; height:6px; border-radius:9px; background:#ece5db; overflow:hidden; }
+.stepbox .sb-bar i { display:block; height:100%; background:var(--ok); }
+.stepbox .sb-next { display:flex; flex-wrap:wrap; gap:4px; }
+.stepbox .sb-next span { font-size:12px; padding:2px 9px; border-radius:99px; background:var(--warn-soft); color:var(--warn); font-weight:600; }
+.stepbox .sb-next span.late { background:var(--err-soft); color:var(--err); }
+.stepbox .sb-next span.more { background:#f1ece5; color:var(--soft); }
+.stepbox .sb-ok { font-size:12.5px; color:var(--ok); font-weight:600; }
+.stepbox .steps { margin:0; padding:2px 12px 12px; }
+.stepbox .row-label { margin:4px 12px -4px; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
 </head>
@@ -330,6 +350,10 @@ function badge(e) {
   return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים לשליחת הגלריה') + '</span>';
 }
 
+// which status lists she opened (kept open when the page redraws after a tick)
+const OPEN_STEPS = new Set();
+document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches && d.matches('details.stepbox')) { if (d.open) OPEN_STEPS.add(d.dataset.sid); else OPEN_STEPS.delete(d.dataset.sid); } }, true);
+
 function card(e, mode) {
   const n = daysTo(e.date);
   const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
@@ -341,10 +365,10 @@ function card(e, mode) {
   const info = [];
   if (f && f.venue) info.push(f.venue);
   if (f && f.prep) info.push('התארגנות: ' + f.prep);
-  if (!e.past || e.hasDay) {                                   // the wedding-day schedule, next to the place
-    const day = '<a class="daylink' + (e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">🕐 ' + (e.hasDay ? 'לו"ז היום' : 'בניית לו"ז') + '</a>';
-    html += '<div class="notes">' + (info.length ? esc(info.join(' · ')) + ' · ' : '') + day + '</div>';
-  } else if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
+  if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
+  // the planning call and the wedding-day schedule: one big button
+  const dayBtn = (!e.past || e.hasDay) ? '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
+    (e.dayFinal ? '📋 סיכום שיחת התכנון והלו"ז' : e.hasDay ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
   // publishing the photos: allowed unless she marked otherwise (a click switches)
@@ -363,20 +387,25 @@ function card(e, mode) {
         (f.receiptName ? '<div><span class="muted">שם לקבלה:</span> <b>' + esc(f.receiptName) + '</b> <button class="linkbtn" data-copy="' + esc(f.receiptName) + '">העתקה</button></div>' : '') +
         (f.email ? '<div><span class="muted">מייל לקבלה:</span> <b dir="ltr">' + esc(f.email) + '</b> <button class="linkbtn" data-copy="' + esc(f.email) + '">העתקה</button></div>' : '') + '</div>';
   }
-  const mk = msgNow(e);
-  if (mk) {
-    html += '<div class="msgrow"><button class="msg" data-msg="' + mk + '" data-ev="' + esc(e.id) + '">💬 ' + MSG[mk].label + '</button></div>';
-  }
+  html += dayBtn;
+  let list = [], pre = [];
   if (mode === 'album') {
     const keys = ['albumStart', 'albumOrdered', 'albumDone'];
-    html += '<div class="steps">' + postSteps(e).filter(s => keys.indexOf(s.key) >= 0 || (s.auto && /ליאל/.test(s.text))).map(s => stepHtml(s, e)).join('') + '</div>';
+    list = postSteps(e).filter(s => keys.indexOf(s.key) >= 0 || (s.auto && /ליאל/.test(s.text)));
   } else if (e.past) {
-    html += '<div class="steps">' + postSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
-    const pre = preSteps(e).filter(s => s.cls !== 'done' && ['paid', 'deposit', 'receiptDeposit', 'receiptFinal'].indexOf(s.key) >= 0);
-    if (pre.length) html += '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>';
-  } else {
-    html += '<div class="steps">' + preSteps(e).map(s => stepHtml(s, e)).join('') + '</div>';
-  }
+    list = postSteps(e);
+    pre = preSteps(e).filter(s => s.cls !== 'done' && ['paid', 'deposit', 'receiptDeposit', 'receiptFinal'].indexOf(s.key) >= 0);
+  } else list = preSteps(e);
+  const all = list.concat(pre), done = all.filter(s => s.cls === 'done').length;
+  const urgent = all.filter(s => /now|late|action/.test(s.cls));   // what waits for her shows even when it is closed
+  const sid = (mode || '') + ':' + e.id;
+  html += '<details class="stepbox" data-sid="' + esc(sid) + '"' + (OPEN_STEPS.has(sid) ? ' open' : '') + '><summary>' +
+    '<span class="sb-t">סטטוס התקדמות</span><span class="sb-n">' + done + '/' + all.length + '</span>' +
+    '<span class="sb-bar"><i style="width:' + (all.length ? Math.round(100 * done / all.length) : 0) + '%"></i></span>' +
+    (urgent.length ? '<span class="sb-next">' + urgent.slice(0, 2).map(s => '<span class="' + (/late/.test(s.cls) ? 'late' : 'now') + '">' + esc(s.text || LABEL[s.key]) + '</span>').join('') + (urgent.length > 2 ? '<span class="more">+' + (urgent.length - 2) + '</span>' : '') + '</span>' : '<span class="sb-ok">הכול מסודר ✓</span>') +
+    '</summary><div class="steps">' + list.map(s => stepHtml(s, e)).join('') + '</div>' +
+    (pre.length ? '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>' : '') +
+    '</details>';
   return html + '</article>';
 }
 

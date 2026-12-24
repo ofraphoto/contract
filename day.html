@@ -86,6 +86,21 @@
   .famline b { color:#3f7a3a; white-space:nowrap; font-size:15px; }
   .famline textarea { flex:1; border:0 !important; background:transparent !important; padding:0 !important; margin:0; min-height:0; resize:none; overflow:hidden;
     font:inherit; font-size:15px; line-height:1.5; color:#2f3a33; box-shadow:none !important; outline:none; }
+  .finalbtn { display:block; width:100%; margin:18px 0 6px; padding:15px; font-size:17px; font-weight:700; border-radius:14px; background:#3f7a3a; color:#fff; border:0; }
+  .sum-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 12px; }
+  .sum-h { margin:0 0 8px; font-size:17px; }
+  .sum-k { font-weight:700; color:#7a5a3e; margin:10px 0 2px; font-size:14px; }
+  .sum-ul { margin:0; padding-inline-start:20px; line-height:1.6; }
+  .sum-row { display:grid; grid-template-columns:56px 1fr; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); }
+  .sum-row:first-child { border-top:0; }
+  .sum-row.plain { padding:5px 0; }
+  .sum-t { font-weight:700; color:var(--accent); direction:ltr; text-align:right; }
+  .sum-row.sun b { color:#b0611e; }
+  .sum-where { font-size:13.5px; color:#8a6544; margin-top:2px; }
+  .sum-fam { font-size:14px; background:#eaf2e6; border-radius:8px; padding:4px 9px; margin-top:4px; }
+  .sum-fam b { color:#3f7a3a; }
+  .sum-mine { font-size:14px; margin-top:3px; line-height:1.5; }
+  .sum-note { font-size:13px; color:var(--soft); margin-top:3px; }
   .sunsrc { font-size:12px; color:#a0703f; margin:3px 4px 0; }
   .sunic { font-size:22px; line-height:1; }
   .det .big { font-size:17px; font-weight:700; color:#2f3a33; }
@@ -200,7 +215,7 @@ if (P.get('s')) shared(P.get('s')); else editor(P.get('event'));
 function editor(eventId) {
   const app = $('app');
   const K = '#' + encodeURIComponent(KEY);
-  let D = null, S = null, timer = null, saving = false, again = false, pending = false, ver = 0;
+  let D = null, S = null, timer = null, saving = false, again = false, pending = false, ver = 0, editing = false;   // editing: she opened a finished call to change it
   const LK = 'dayDraft:' + eventId, PK = 'dayPos:' + eventId;     // her unsaved changes, and where she was on the page
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
   // leaving the page (home screen, another app, closing): send what is waiting right away
@@ -298,6 +313,7 @@ function editor(eventId) {
   }
 
   function draw() {
+    if (S && S.final && S.rows && S.rows.length && !editing) return drawSummary();   // a finished call opens as its summary
     const f = D.form || {};
     const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
     const place = [f.venue || D.venue, f.prep ? 'התארגנות: ' + f.prep : ''].filter(Boolean).join(' · ');
@@ -318,9 +334,11 @@ function editor(eventId) {
       '<div style="text-align:center;margin-top:10px"><button class="linkbtn" id="reset">↺ להתחיל את הלו"ז מחדש מהתבנית (שעות ריקות)</button></div></section>' +
       '<div class="endrem">📌 ' + esc(END_REMINDER) + '</div>' +
       '<section class="card"><b>הערות כלליות</b><textarea id="gnote" placeholder="רשימת צילומים חשובה, בקשות מיוחדות, חניה…" rows="3">' + esc(S.note || '') + '</textarea></section>' +
+      '<button class="btn finalbtn" id="finalize">✓ שמירה סופית של התכנון</button>' +
       '<section class="card" id="share"></section>';
     app.innerHTML = h;
     wireInfo(); wire(); drawShare();
+    $('finalize').onclick = () => { S.final = new Date().toISOString(); editing = false; save(); draw(); scrollTo(0, 0); };
     $('reset').onclick = () => { if (confirm('להחליף את הלו"ז הנוכחי בתבנית החדשה, עם שעות ריקות?\nההערות משיחת התכנון נשארות.')) fromTemplate(); };
   }
 
@@ -347,6 +365,44 @@ function editor(eventId) {
       ['ההערות שלי', esc(X.myNotes || '')]
     ].filter(([k, v]) => v);
     return '<dl class="det">' + items.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
+  }
+
+  // the finished planning call: a short, clear summary (✏️ עריכה opens it all again)
+  function drawSummary() {
+    const f = D.form || {}, inf = S.info || {};
+    const couple = f.bride && f.groom ? first(f.bride) + ' ו' + first(f.groom) : D.name;
+    const lines = t => String(t || '').split('\n').map(s => s.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+    const sec = String(D.secondInfo || f.second || D.secondName || '').replace(/צלם שני/g, '').replace(/\s+/g, ' ').trim();
+    const NT = afterChuppah(S.rows), sunRow = S.rows.find(isSun);
+    let h = '<nav><a href="home.html' + K + '">בית</a><a href="events.html' + K + '">ניהול אירועים</a><a href="admin.html' + K + '">חוזים</a></nav>' +
+      '<h1>סיכום שיחת התכנון</h1><p class="sub">' + esc(couple) + ' · ' + esc(niceDate(D.date)) + '</p>' +
+      '<div class="sum-bar"><span class="muted">נשמר סופית ב-' + esc(new Date(S.final).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })) + '</span>' +
+      '<button class="btn ghost" id="edit">✏️ עריכה</button></div>';
+    const ess = [
+      ['אולם', f.venue || D.venue],
+      ['התארגנות', [f.prep, inf.address].filter(Boolean).join(' · ')],
+      ['צלם שני', sec || 'עוד לא נסגר'],
+      ['צלם וידאו', [inf.video, inf.videoFrom ? 'מגיע ' + inf.videoFrom : ''].filter(Boolean).join(' · ')],
+      ['שקיעה', (sunRow && sunRow.t) || (D.sun && D.sun.t) || ''],
+      ['טלפונים', [f.phoneBride ? 'כלה ' + f.phoneBride : '', f.phoneGroom ? 'חתן ' + f.phoneGroom : ''].filter(Boolean).join(' · ')]
+    ].filter(([k, v]) => v);
+    h += '<section class="card"><dl class="det">' + ess.map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl></section>';
+    const talk = [['היכרות', inf.intro], ['מבנה היום', inf.dayflow]].concat(OLD_INFO.map(([k, t]) => [t, inf[k]])).filter(([t, v]) => lines(v).length);
+    if (talk.length) h += '<section class="card"><h3 class="sum-h">מהשיחה</h3>' + talk.map(([t, v]) => '<div class="sum-k">' + esc(t) + '</div><ul class="sum-ul">' + lines(v).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>').join('') + '</section>';
+    h += '<section class="card"><h3 class="sum-h">הלו"ז</h3><div class="sum-tl">' + S.rows.map((r, i) => {
+      if (!r.what && !r.t) return '';
+      const ex = [];
+      if (/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim()) && r.where) ex.push('<div class="sum-where">📍 ' + esc(r.where) + '</div>');
+      if (famOf(r) && r.fam) ex.push('<div class="sum-fam"><b>' + famOf(r) + ':</b> ' + esc(r.fam) + '</div>');
+      lines(r.mine).forEach(t => ex.push('<div class="sum-mine">• ' + esc(t) + '</div>'));
+      lines(r.note).forEach(t => ex.push('<div class="sum-mine">• ' + esc(t) + '</div>'));
+      return '<div class="sum-row' + (isSun(r) ? ' sun' : '') + (ex.length ? '' : ' plain') + '"><span class="sum-t">' + (NT(i) ? '' : esc(r.t || '')) + '</span><div><b>' + (isSun(r) ? '🌅 ' : '') + esc(r.what) + '</b>' + ex.join('') + '</div></div>';
+    }).join('') + '</div></section>';
+    if (lines(S.note).length) h += '<section class="card"><h3 class="sum-h">הערות כלליות</h3><ul class="sum-ul">' + lines(S.note).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></section>';
+    h += '<section class="card" id="share"></section>';
+    app.innerHTML = h;
+    drawShare();
+    $('edit').onclick = () => { editing = true; draw(); scrollTo(0, 0); };
   }
 
   function infoHtml() {
@@ -437,8 +493,8 @@ function editor(eventId) {
       (fam ? '<label class="famline"><b>' + fam + ':</b><textarea data-k="fam" rows="1" placeholder="הורים, אחים ואחיות, סבים וסבתות…">' + esc(r.fam || '') + '</textarea></label>' : '') +
       (sun && D.sun ? '<div class="sunsrc">' + sunNote(r) + '</div>' : '') +
       (sun ? '' : '<div class="mine">' + ta('mine', '📝 מה הם אמרו (רק אצלך)') + '</div>') +
-      '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה לצלם השני" rows="1">' + esc(r.note) + '</textarea></div></div>' +
-      '<div class="more">' + (r.note || sun ? '' : '<button class="linkbtn" data-addnote>+ הערה לצלם השני</button>') +
+      '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה" rows="1">' + esc(r.note) + '</textarea></div></div>' +
+      '<div class="more">' +
       '<span class="acts">' + (nt ? '' : '<button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
       '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>') +
       '<button class="ico" data-ins title="הוספת שורה מתחת">+</button>' +
