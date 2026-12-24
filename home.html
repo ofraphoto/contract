@@ -194,7 +194,7 @@ api('events', { key: KEY }).finally(() => sync.classList.remove('show')).then(d 
 // the planning call she was in (last 12 hours): a round button, top left, back to exactly where she stopped
 try {
   const ld = JSON.parse(localStorage.getItem('lastDay') || 'null');
-  if (ld && ld.id && Date.now() - ld.at < 12 * 3600e3) {
+  if (ld && ld.id && Date.now() - ld.at < 2 * 3600e3) {             // 2 hours after she last opened it (saving the call as final removes it)
     const a = document.createElement('a');
     a.href = 'day.html?event=' + encodeURIComponent(ld.id) + '#' + encodeURIComponent(KEY);
     a.title = 'חזרה לשיחת התכנון' + (ld.name ? ' · ' + ld.name : '');

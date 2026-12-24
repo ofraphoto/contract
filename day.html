@@ -237,7 +237,8 @@ function editor(eventId) {
     let local = null; try { local = JSON.parse(ls(LK) || 'null'); } catch (e) {}
     if (local && local.S) { S = local.S; save(); }                   // changes that had not reached the server yet
     if (upgrade()) save();                                            // schedules made before a template change get it too
-    ls('lastDay', JSON.stringify({ id: eventId, name: d.name || '', at: Date.now() }));
+    if (!(S && S.final)) ls('lastDay', JSON.stringify({ id: eventId, name: d.name || '', at: Date.now() }));   // the round "back to the call" button
+    else { try { const ld = JSON.parse(ls('lastDay') || 'null'); if (ld && ld.id === eventId) ls('lastDay', null); } catch (e) {} }
     draw(); loadSun();
     const y = +(ls(PK) || 0); if (y) requestAnimationFrame(() => scrollTo(0, y));   // back where she stopped
   }).catch(e => { app.querySelector('.muted').textContent = 'לא הצלחתי לטעון: ' + (e.message || e); });
@@ -338,7 +339,7 @@ function editor(eventId) {
       '<section class="card" id="share"></section>';
     app.innerHTML = h;
     wireInfo(); wire(); drawShare();
-    $('finalize').onclick = () => { S.final = new Date().toISOString(); editing = false; save(); draw(); scrollTo(0, 0); };
+    $('finalize').onclick = () => { S.final = new Date().toISOString(); editing = false; ls('lastDay', null); save(); draw(); scrollTo(0, 0); };
     $('reset').onclick = () => { if (confirm('להחליף את הלו"ז הנוכחי בתבנית החדשה, עם שעות ריקות?\nההערות משיחת התכנון נשארות.')) fromTemplate(); };
   }
 
@@ -402,7 +403,7 @@ function editor(eventId) {
     h += '<section class="card" id="share"></section>';
     app.innerHTML = h;
     drawShare();
-    $('edit').onclick = () => { editing = true; draw(); scrollTo(0, 0); };
+    $('edit').onclick = () => { editing = true; ls('lastDay', JSON.stringify({ id: eventId, name: D.name || '', at: Date.now() })); draw(); scrollTo(0, 0); };
   }
 
   function infoHtml() {

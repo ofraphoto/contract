@@ -106,8 +106,17 @@
 .pubtag { font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 11px; cursor: pointer; border: 1px solid; }
 .pubtag.yes { background: var(--ok-soft); color: var(--ok); border-color: #c9dccd; }
 .pubtag.no { background: var(--err-soft); color: var(--err); border-color: #ecc5bc; }
-.daybtn { display:block; text-align:center; margin:12px 0 4px; padding:13px 16px; border-radius:14px; font-size:16.5px; font-weight:700;
-  text-decoration:none; background:var(--accent); color:#fff; box-shadow:0 3px 10px rgba(0,0,0,.08); }
+.daybtn { display:block; text-align:center; margin:8px 0 2px; padding:8px 14px; border-radius:11px; font-size:14.5px; font-weight:700;
+  text-decoration:none; background:var(--accent); color:#fff; }
+/* compact cards */
+.ev { padding:11px 14px 10px !important; margin:8px 0 !important; }
+.ev .name { font-size:17px !important; }
+.ev .notes { margin-top:1px; }
+.mynotes { margin-top:3px !important; }
+.contacts { margin-top:3px !important; }
+.pubtag { font-size:12px !important; padding:2px 9px !important; }
+.stepbox { margin-top:7px !important; }
+.stepbox > summary { padding:6px 10px !important; font-size:13.5px !important; }
 .daybtn.has { background:#fff; color:var(--accent); border:2px solid var(--accent); }
 .daybtn.final { background:#eaf2e6; color:#3f7a3a; border:2px solid #b9d3b2; }
 .stepbox { margin-top:10px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.6); }
@@ -615,7 +624,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && DA
 // the planning call she was in (last 12 hours): a round button, top left, back to exactly where she stopped
 try {
   const ld = JSON.parse(localStorage.getItem('lastDay') || 'null');
-  if (ld && ld.id && Date.now() - ld.at < 12 * 3600e3) {
+  if (ld && ld.id && Date.now() - ld.at < 2 * 3600e3) {             // 2 hours after she last opened it (saving the call as final removes it)
     const a = document.createElement('a');
     a.href = 'day.html?event=' + encodeURIComponent(ld.id) + '#' + encodeURIComponent(KEY);
     a.title = 'חזרה לשיחת התכנון' + (ld.name ? ' · ' + ld.name : '');
