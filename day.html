@@ -147,8 +147,8 @@ const TEMPLATE = [
   { what: 'חופה', place: 'venue', rem: 'האם יש משהו שונה ומיוחד בטקס' },
   { what: 'חדר ייחוד', place: 'venue', rem: 'זמנים' },
   { what: 'צילומי זוגיות', place: 'venue', rem: 'אווירה, להנמיך ציפיות' },
-  { what: 'צילומי משפחה?', place: 'venue' },
-  { what: 'ריקודים 🥳', place: 'venue', rem: 'שיעורי בית: לשאול את ההורים איזה תמונות חשובות להם, אם יש אורחים מיוחדים וכו׳, למנות אח אחראי תמונות' }
+  { what: 'צילומי משפחות', place: 'venue' },
+  { what: 'המשך האירוע', place: 'venue', rem: 'שיעורי בית: לשאול את ההורים איזה תמונות חשובות להם, אם יש אורחים מיוחדים וכו׳, למנות אח אחראי תמונות' }
 ];
 
 // the planning call, in the order she talks with the couple: each part has her reminder (what to ask / tell)
@@ -157,7 +157,7 @@ const SECTIONS = [
   ['intro', 'היכרות', ''],
   ['dayflow', 'הסבר על מבנה היום', '']
 ];
-const FAM2_ROW = 'צילומי משפחה?';
+const FAM2_ROW = 'צילומי משפחות';
 // notes written in earlier versions of the page: still shown when they have text
 const OLD_INFO = [['prep', 'התארגנות'], ['outdoor', 'צילומי חוץ'], ['sunset', 'שקיעה'], ['fam1', 'צילומי משפחות'], ['famBride', 'משפחת הכלה'], ['famGroom', 'משפחת החתן'],
   ['reception', 'קבלת פנים'], ['chuppah', 'חופה'], ['after', 'אחרי החופה'], ['coupleShoot', 'צילומי זוגיות'], ['fam2', 'צילומי משפחות אחרי החופה'], ['rest', 'המשך האירוע'],
@@ -220,11 +220,13 @@ function editor(eventId) {
       return;
     }
     h += '<section class="card"><div class="tl" id="tl">' + S.rows.map((r, i) => rowHtml(r, i)).join('') + '</div>' +
-      '<button class="add" id="add">+ הוספת שורה</button></section>' +
+      '<button class="add" id="add">+ הוספת שורה</button>' +
+      '<div style="text-align:center;margin-top:10px"><button class="linkbtn" id="reset">↺ להתחיל את הלו"ז מחדש מהתבנית (שעות ריקות)</button></div></section>' +
       '<section class="card"><b>הערות כלליות</b><textarea id="gnote" placeholder="רשימת צילומים חשובה, בקשות מיוחדות, חניה…" rows="3">' + esc(S.note || '') + '</textarea></section>' +
       '<section class="card" id="share"></section>';
     app.innerHTML = h;
     wireInfo(); wire(); drawShare();
+    $('reset').onclick = () => { if (confirm('להחליף את הלו"ז הנוכחי בתבנית החדשה, עם שעות ריקות?\nההערות משיחת התכנון נשארות.')) fromTemplate(); };
   }
 
   function infoHtml() {
