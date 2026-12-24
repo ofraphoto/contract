@@ -80,6 +80,8 @@
   .det { display:grid; grid-template-columns:auto 1fr; gap:5px 14px; margin:10px 0 14px; padding:12px 14px; background:#faf7f2; border-radius:12px; font-size:14px; }
   .det dt { color:#8a8f88; white-space:nowrap; }
   .det dd { margin:0; font-weight:600; }
+  .what.sun input { background:#fff4e3; color:#b0611e; font-weight:700; }
+  .sunic { font-size:22px; line-height:1; }
   .det .big { font-size:17px; font-weight:700; color:#2f3a33; }
   .det dt:nth-of-type(-n+3), .det dd:nth-of-type(-n+3) { padding-bottom:2px; }
   .det dd:nth-of-type(3) { padding-bottom:8px; margin-bottom:4px; }
@@ -156,7 +158,7 @@ const TEMPLATE = [
   { what: 'הכלה יוצאת' },
   { what: 'צילומי חתן' },
   { what: 'צילומי כלה' },
-  { what: 'שקיעה' },
+  { what: 'שקיעה', kind: 'sun' },
   { what: 'יציאה לאולם' },
   { what: 'מנוחה והתארגנות', place: 'venue' },
   { what: 'צילומי משפחת הכלה', place: 'venue', rem: 'מורכבות משפחתית, גזירת זמנים', kind: 'famBride' },
@@ -356,19 +358,20 @@ function editor(eventId) {
   }
   function rowHtml(r, i) {
     const travel = !/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim());   // a place only for the groom's and the bride's shoots
-    const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;           // the places she fills in for each wedding
+    const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;
+    const sun = r.kind === 'sun' || /^שקיעה/.test(String(r.what || '').trim());   // the sunset: only its time, no notes           // the places she fills in for each wedding
     const ta = (k, ph, cls) => '<textarea data-k="' + k + '" rows="1"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '">' + esc(r[k] || '') + '</textarea>';
     return '<div class="row" data-i="' + i + '">' +
       '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
         (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
-      '<div><div class="what"><input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
+      '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (r.rem ? '<span class="rem">' + esc(r.rem) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       (r.kind === 'sunset' ? '<div class="xtra"><span>🌅 שקיעה</span><input data-k="sunset" value="' + esc(r.sunset || '') + '" placeholder="מתי השקיעה"></div>' : '') +
       (r.kind === 'famBride' ? '<div class="xtra"><span>משפחת הכלה</span>' + ta('fam', 'הורים, אחים ואחיות, סבים וסבתות…', 'big') + '</div>' : '') +
       (r.kind === 'famGroom' ? '<div class="xtra"><span>משפחת החתן</span>' + ta('fam', 'הורים, אחים ואחיות, סבים וסבתות…', 'big') + '</div>' : '') +
-      '<div class="mine">' + ta('mine', '📝 מה הם אמרו (רק אצלך)') + '</div>' +
+      (sun ? '' : '<div class="mine">' + ta('mine', '📝 מה הם אמרו (רק אצלך)') + '</div>') +
       '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה לצלם השני" rows="1">' + esc(r.note) + '</textarea></div></div>' +
-      '<div class="more">' + (r.note ? '' : '<button class="linkbtn" data-addnote>+ הערה לצלם השני</button>') +
+      '<div class="more">' + (r.note || sun ? '' : '<button class="linkbtn" data-addnote>+ הערה לצלם השני</button>') +
       '<span class="acts"><button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
       '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>' +
       '<button class="ico" data-ins title="הוספת שורה מתחת">+</button>' +
