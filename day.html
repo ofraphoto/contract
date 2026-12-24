@@ -174,6 +174,7 @@ const TEMPLATE = [
   { what: 'חדר ייחוד', place: 'venue', rem: 'זמנים' },
   { what: 'צילומי זוגיות', place: 'venue', rem: 'אווירה, להנמיך ציפיות' },
   { what: 'צילומי משפחות', place: 'venue' },
+  { what: 'מסיבה 💃🕺', place: 'venue' },
   { what: 'המשך האירוע', place: 'venue' }
 ];
 
@@ -184,6 +185,8 @@ const SECTIONS = [
   ['dayflow', 'הסבר על מבנה היום', '']
 ];
 const FAM2_ROW = 'צילומי משפחות';
+// everything after the chuppah has no time: only the line, its reminders and notes (also in the messages and the shared page)
+const afterChuppah = rows => { const k = (rows || []).findIndex(r => /^חופה/.test(String(r.what || '').trim())); return i => k >= 0 && i > k; };
 // her reminder at the end of the call, above the general notes
 const END_REMINDER = 'שיעורי בית: לשאול את ההורים איזה תמונות חשובות להם, אם יש אורחים מיוחדים וכו׳, למנות אח אחראי תמונות';
 // notes written in earlier versions of the page: still shown when they have text
@@ -376,7 +379,8 @@ function editor(eventId) {
     ? 'אוטומטי · לפי Hebcal.com · ' + (D.sun.found ? esc(D.sun.where) : 'לפי ירושלים (לא מצאתי את האולם במפה)')
     : 'השקיעה לפי Hebcal.com: ' + D.sun.t + ' · <button class="linkbtn" data-sunfix>להחזיר</button>');
   function early(i) {
-    const m = mins(S.rows[i].t); if (m == null) return '';
+    const NT = afterChuppah(S.rows);
+    const m = mins(S.rows[i].t); if (m == null || NT(i)) return '';
     for (let k = i - 1; k >= 0; k--) {
       const p = mins(S.rows[k].t); if (p == null) continue;
       const mm = (m < 360 && p >= 1080) ? m + 1440 : m;
@@ -389,14 +393,14 @@ function editor(eventId) {
   const famOf = r => r.kind === 'famBride' ? 'משפחת הכלה' : r.kind === 'famGroom' ? 'משפחת החתן' : '';
   const remOf = r => famOf(r) ? FAM_REM : (r.rem && !/^המשך האירוע/.test(String(r.what || '').trim()) ? r.rem : '');
   function rowHtml(r, i) {
-    const fam = famOf(r);
+    const fam = famOf(r), nt = afterChuppah(S.rows)(i);
     const travel = !/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim());   // a place only for the groom's and the bride's shoots
     const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;
     const sun = r.kind === 'sun' || /^שקיעה/.test(String(r.what || '').trim());   // the sunset: only its time, no notes           // the places she fills in for each wedding
     const ta = (k, ph, cls) => '<textarea data-k="' + k + '" rows="1"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '">' + esc(r[k] || '') + '</textarea>';
     return '<div class="row" data-i="' + i + '">' +
-      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span><input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
-        (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '') + '</div>' +
+      '<div class="time"><span class="drag" title="לגרור למעלה או למטה כדי לשנות את הסדר">⠿</span>' + (nt ? '' : '<input data-k="t" inputmode="numeric" maxlength="5" placeholder="--:--" value="' + esc(r.t) + '"' + (early(i) ? ' class="bad" title="השעה מוקדמת מהשורה שלפניה"' : '') + '>' +
+        (early(i) ? '<span class="tbad">לפני ' + early(i) + '?</span>' : '')) + '</div>' +
       '<div><div class="what' + (sun ? ' sun' : '') + '">' + (sun ? '<span class="sunic">🌅</span>' : '') + '<input data-k="what" value="' + esc(r.what) + '" placeholder="מה קורה">' + (remOf(r) ? '<span class="rem">' + esc(remOf(r)) + '</span>' : '') + '</div>' +
       (travel ? '' : '<div class="where' + (need ? ' need' : '') + '"><input data-k="where" value="' + esc(r.where) + '" placeholder="' + (need ? '📍 איפה מצלמים? (למלא)' : '📍 איפה') + '"></div>') +
       (r.kind === 'sunset' ? '<div class="xtra"><span>🌅 שקיעה</span><input data-k="sunset" value="' + esc(r.sunset || '') + '" placeholder="מתי השקיעה"></div>' : '') +
@@ -405,8 +409,8 @@ function editor(eventId) {
       (sun ? '' : '<div class="mine">' + ta('mine', '📝 מה הם אמרו (רק אצלך)') + '</div>') +
       '<div class="note"' + (r.note ? '' : ' hidden') + '><textarea data-k="note" placeholder="הערה לצלם השני" rows="1">' + esc(r.note) + '</textarea></div></div>' +
       '<div class="more">' + (r.note || sun ? '' : '<button class="linkbtn" data-addnote>+ הערה לצלם השני</button>') +
-      '<span class="acts"><button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
-      '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>' +
+      '<span class="acts">' + (nt ? '' : '<button class="ico" data-shift="-15" title="להקדים את השורה הזאת ואת כל מה שאחריה ב-15 דקות">−15</button>' +
+      '<button class="ico" data-shift="15" title="לדחות את השורה הזאת ואת כל מה שאחריה ב-15 דקות">+15</button>') +
       '<button class="ico" data-ins title="הוספת שורה מתחת">+</button>' +
       '<button class="ico" data-del title="מחיקת השורה">✕</button></span></div></div>';
   }
@@ -536,10 +540,11 @@ function editor(eventId) {
       if (L[L.length - 1] !== '') L.push('');
     }
     let here = '';                                     // a place is written once, until it changes
+    const NT = afterChuppah(S.rows);
     rows.forEach(r => {
       const w = r.where && r.where.trim() !== here ? ' · ' + r.where.trim() : '';
       if (r.where && r.where.trim()) here = r.where.trim();
-      L.push('*' + (r.t || '--:--') + '* ' + r.what + w);
+      L.push(NT(S.rows.indexOf(r)) ? r.what + w : '*' + (r.t || '--:--') + '* ' + r.what + w);
       if (!forCouple && r.note) L.push('     ' + r.note.replace(/\n/g, ' '));
     });
     if (!forCouple && S && S.note && S.note.trim()) L.push('', '*הערות:*', S.note.trim());
@@ -564,8 +569,9 @@ function shared(token) {
       if (d.contacts && d.contacts.length) h += '<div class="contacts" style="margin-top:6px">' + d.contacts.map(c => '<a href="https://wa.me/' + phoneWa(c.phone) + '" target="_blank" rel="noopener">💬 ' + esc(first(c.name)) + '</a>').join('') + '</div>';
       h += '</section>';
     }
-    h += '<section class="card"><div class="tl">' + (d.rows || []).map(r =>
-      '<div class="row"><div class="t">' + esc(r.t) + '</div><div><div class="w">' + esc(r.what) +
+    const NTs = afterChuppah(d.rows || []);
+    h += '<section class="card"><div class="tl">' + (d.rows || []).map((r, i) =>
+      '<div class="row"><div class="t">' + esc(NTs(i) ? '' : r.t) + '</div><div><div class="w">' + esc(r.what) +
 '</div>' +
       (r.where ? '<div class="p">📍 ' + esc(r.where) + '</div>' : '') + (r.note ? '<div class="n">' + esc(r.note) + '</div>' : '') + '</div></div>').join('') +
       '</div></section>';
