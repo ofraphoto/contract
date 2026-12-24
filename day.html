@@ -58,9 +58,10 @@
   .row { grid-template-columns: 80px 1fr; }
   .row .time { display:flex; align-items:center; gap:0; }
   .drag { cursor:grab; color:#9aa398; font-size:18px; letter-spacing:-3px; touch-action:none; user-select:none; -webkit-user-select:none; padding:8px 6px; margin-inline-start:-6px; }
-  .row .time { flex-wrap:wrap; }
+  .row .time { display:grid; grid-template-columns:auto 1fr; align-items:center; }
+  .row .time input { min-width:0; }
   .row .time input.bad { border-color:#d0574a !important; background:#fdecea !important; color:#b4533a; font-weight:700; }
-  .tbad { width:100%; font-size:11px; color:#b4533a; text-align:center; line-height:1.2; margin-top:2px; }
+  .tbad { grid-column:1 / -1; font-size:11px; color:#b4533a; text-align:center; line-height:1.2; margin-top:2px; }
   .row.dragging { opacity:.55; background:#f2f5f0; border-radius:12px; }
   .row .what { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
   .row .what input { flex:1 1 170px; width:auto; }
