@@ -135,6 +135,10 @@
 .stepbox .sb-ok { font-size:12.5px; color:var(--ok); font-weight:600; }
 .stepbox .steps { margin:0; padding:2px 12px 12px; }
 .stepbox .row-label { margin:4px 12px -4px; }
+/* small shoots: in the same lists, in Tomato */
+.ev.proj.future { border-inline-start-color:#d0604a; }
+.ev.proj.past { border-inline-start-color:#dc9a88; background:#f8ece7; }
+.ptag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:#fbe3dc; color:#b4533a; white-space:nowrap; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
 </head>
@@ -336,6 +340,23 @@ function postSteps(e) {
   return out;
 }
 
+// a small shoot (Tomato in the calendar): closed, deposit, then editing within a month, gallery, the rest of the payment
+function projSteps(e) {
+  const m = e.manual, n = daysTo(e.date), g = e.gallery, out = [];
+  out.push({ cls: e.tentative ? 'now' : 'done', text: e.tentative ? 'לא סגור' : 'נסגר' });
+  out.push({ key: 'deposit', cls: m.deposit ? 'done' : (n <= 7 ? 'now' : '') });
+  out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });
+  if (e.past) {
+    out.push({ key: 'review', cls: m.review || g ? 'done' : 'now', text: 'העריכה הסתיימה' });
+    if (g) out.push({ cls: 'done', text: 'גלריה עלתה ל-wfolio ' + g.created.split('-').reverse().slice(0, 2).join('.'), href: g.url, newTab: true });
+    if (g && g.views > 0) out.push({ cls: 'done', text: 'נשלחה · ' + g.views + ' צפיות', href: g.url, newTab: true });
+    else out.push({ key: 'delivered', cls: m.delivered ? 'done' : (m.review || g ? 'now' : ''), text: 'הגלריה נשלחה' });
+    out.push({ key: 'paid', cls: m.paid ? 'done' : 'now', text: 'היתרה שולמה' });
+    out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : ''), text: 'קבלה על היתרה' });
+  } else out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= 1 ? 'now' : ''), text: 'היתרה שולמה' });
+  return out;
+}
+
 function stepHtml(s, e) {
   const text = esc(s.text || LABEL[s.key]);
   const when = s.key && e.manual[s.key] ? ' <small>' + new Date(e.manual[s.key]).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) + '</small>' : '';
@@ -354,7 +375,7 @@ function badge(e) {
     return '<span class="badge' + (n <= 7 ? ' warn' : '') + '">' + rel(n) + '</span>';
   }
   if (isDelivered(e)) return '<span class="badge ok">גלריה נשלחה ✓</span>';
-  const left = DELIVERY + n;
+  const left = (e.project ? PROJECT_DAYS : DELIVERY) + n;
   const cls = left < 0 ? 'err' : left <= 14 ? 'warn' : '';
   return '<span class="badge ' + cls + '">' + (left < 0 ? 'באיחור של ' + (-left) + ' ימים' : left + ' ימים לשליחת הגלריה') + '</span>';
 }
@@ -367,7 +388,7 @@ function card(e, mode) {
   const n = daysTo(e.date);
   const notes = e.notes.filter(l => !/צלם שני/.test(l)).join(' · ');
   const dn = displayName(e);
-  let html = '<article class="ev ' + (e.past ? 'past' : 'future') + '" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' +
+  let html = '<article class="ev ' + (e.past ? 'past' : 'future') + (e.project ? ' proj' : '') + '" id="ev-' + esc(e.id) + '"><div class="top"><span class="name">' + esc(dn) + '</span>' + (e.project ? '<span class="ptag">📷 ' + esc(e.ptype || 'צילומים') + '</span>' : '') +
     (dn !== e.name ? '<span class="when">ביומן: ' + esc(e.title || e.name) + '</span>' : '') +
     '<span class="when">' + niceDate(e.date) + (e.time && !e.past ? ' · ' + esc(e.time) : '') + (e.past ? ' · ' + rel(n) : '') + '</span>' + badge(e) + '</div>';
   const f = e.form;
@@ -376,7 +397,7 @@ function card(e, mode) {
   if (f && f.prep) info.push('התארגנות: ' + f.prep);
   if (info.length) html += '<div class="notes">' + esc(info.join(' · ')) + '</div>';
   // the planning call and the wedding-day schedule: one big button
-  const dayBtn = (!e.past || e.hasDay) ? '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
+  const dayBtn = !e.project && (!e.past || e.hasDay) ? '<a class="daybtn' + (e.dayFinal ? ' final' : e.hasDay ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
     (e.dayFinal ? '📋 סיכום שיחת התכנון והלו"ז' : e.hasDay ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
@@ -398,7 +419,8 @@ function card(e, mode) {
   }
   html += dayBtn;
   let list = [], pre = [];
-  if (mode === 'album') {
+  if (e.project) list = projSteps(e);
+  else if (mode === 'album') {
     const keys = ['albumStart', 'albumOrdered', 'albumDone'];
     list = postSteps(e).filter(s => keys.indexOf(s.key) >= 0 || (s.auto && /ליאל/.test(s.text)));
   } else if (e.past) {

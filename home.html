@@ -162,7 +162,7 @@ function summary(d) {
   if (up.length) {
     const e = up[0], k = n(e);
     $('next').hidden = false;
-    $('next').innerHTML = '<span class="lbl">' + (k === 0 ? 'היום מצלמים' : 'החתונה הבאה') + '</span><span class="who">' + esc(nameOf(e)) + '</span>' +
+    $('next').innerHTML = '<span class="lbl">' + (k === 0 ? 'היום מצלמים' : e.project ? 'הצילום הבא' : 'החתונה הבאה') + '</span><span class="who">' + esc(nameOf(e)) + '</span>' +
       '<span class="when">' + (k === 0 ? (e.time ? 'ב-' + esc(e.time) : '') : k === 1 ? 'מחר' : 'בעוד ' + k + ' ימים') +
       (e.form && e.form.venue ? ' · ' + esc(e.form.venue) : '') + '</span>';
   }

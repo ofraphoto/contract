@@ -1,7 +1,24 @@
 // עֹפרה צלמת · "דורש טיפול": one list, shared by the home screen and the events screen.
 // Uses from the page: daysTo, TODAY, DELIVERY, isDelivered.
 const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
-const COPIED_UNTIL = '2026-12-08';                  // she confirmed: the cards of every wedding until this day were copied
+const COPIED_UNTIL = '2026-12-08';
+const PROJECT_DAYS = 30;                            // a small shoot (Tomato in the calendar): the gallery within a month
+
+// what a small shoot needs from her
+function projIssues(e) {
+  const n = daysTo(e.date), m = e.manual, out = [];
+  if (e.tentative && !e.past) return out;
+  if (!e.past && !m.deposit && n <= 14) out.push({ lvl: n <= 3 ? 'err' : 'warn', t: 'לבדוק שהמקדמה הועברה' });
+  if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
+  if (e.past && !isDelivered(e)) {
+    const left = PROJECT_DAYS + n;
+    if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
+    else if (left <= 10) out.push({ lvl: left <= 5 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
+  }
+  if (e.past && !m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
+  if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
+  return out;
+}                  // she confirmed: the cards of every wedding until this day were copied
 
 // the second shooter's name, and the price with VAT or not ("1,500 ₪ + מע"מ")
 function secondPay(e) {
@@ -10,6 +27,7 @@ function secondPay(e) {
   return { name: s.replace(/[\d+,.₪].*$/, '').trim(), price: p ? Number(p[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (p[2] ? ' ' + p[2].trim() : '') : '' };
 }
 function issues(e) {
+  if (e.project) return projIssues(e);
   const n = daysTo(e.date), m = e.manual, out = [];
   // after the wedding: paying the second shooter and getting their receipt stay open until ticked
   if (e.past && e.date >= AUTO_START) {
