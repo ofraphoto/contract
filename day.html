@@ -148,9 +148,9 @@ const TEMPLATE = [
   { what: 'לבישת שמלה', place: 'prep', rem: 'זמן לבישת שמלה' },
   { what: 'עפרה יוצאת לצילומים' },
   { what: 'הכלה יוצאת' },
-  { what: 'צילומי חוץ', rem: 'כמות מלווים ומלוות, אווירה, לוקיישן', kind: 'sunset' },
   { what: 'צילומי חתן' },
   { what: 'צילומי כלה' },
+  { what: 'שקיעה' },
   { what: 'יציאה לאולם' },
   { what: 'מנוחה והתארגנות', place: 'venue' },
   { what: 'צילומי משפחת הכלה', place: 'venue', rem: 'מורכבות משפחתית, גזירת זמנים', kind: 'famBride' },
@@ -226,7 +226,7 @@ function editor(eventId) {
 
   function fromTemplate() {
     const f = D.form || {}, venue = f.venue || D.venue || '';
-    S = { rows: TEMPLATE.map(r => ({ t: '', what: r.what, where: r.place === 'prep' ? (f.prep || '') : r.place === 'venue' ? venue : '',
+    S = { rows: TEMPLATE.map(r => ({ t: '', what: r.what, where: '',
       who: '', note: '', rem: r.rem || '', kind: r.kind || '', mine: '' })), note: (S && S.note) || '', info: (S && S.info) || {} };
     draw(); save();
   }
@@ -349,7 +349,7 @@ function editor(eventId) {
     return '';
   }
   function rowHtml(r, i) {
-    const travel = /^(נסיעה|יציאה)/.test(r.what) && !r.where;              // a drive: no place needed
+    const travel = !/^צילומי (חתן|כלה)$/.test(String(r.what || '').trim());   // a place only for the groom's and the bride's shoots
     const need = /^צילומי (חתן|כלה)$/.test(r.what) && !r.where;           // the places she fills in for each wedding
     const ta = (k, ph, cls) => '<textarea data-k="' + k + '" rows="1"' + (cls ? ' class="' + cls + '"' : '') + ' placeholder="' + ph + '">' + esc(r[k] || '') + '</textarea>';
     return '<div class="row" data-i="' + i + '">' +
