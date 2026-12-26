@@ -139,6 +139,7 @@
 .ev.proj.future { border-inline-start-color:#d0604a; }
 .ev.proj.past { border-inline-start-color:#dc9a88; background:#f8ece7; }
 .paynote { color:var(--err); font-weight:600; }
+.ev.offerc { border-inline-start:5px dashed #c9a27e; background:#fffdf9; }
 .ptag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:#fbe3dc; color:#b4533a; white-space:nowrap; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
@@ -384,6 +385,29 @@ function badge(e) {
 const OPEN_STEPS = new Set();
 document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches && d.matches('details.stepbox')) { if (d.open) OPEN_STEPS.add(d.dataset.sid); else OPEN_STEPS.delete(d.dataset.sid); } }, true);
 
+// a questionnaire link she made, before the couple filled it: what is known so far, the link, and delete
+function offerCard(o) {
+  const nm = [o.bride, o.groom].map(s => String(s || '').trim().split(/\s+/)[0]).filter(Boolean);
+  const name = nm.length === 2 ? nm[0] + ' ו' + nm[1] : (nm[0] || 'זוג חדש');
+  const info = ['מיקום החתונה: ' + (o.venue || 'עוד לא ידוע')];
+  if (o.prep) info.push('מיקום התארגנות: ' + o.prep);
+  return '<article class="ev future offerc" id="of-' + esc(o.token) + '"><div class="top"><span class="name">' + esc(name) + '</span>' +
+    '<span class="when">' + (o.date ? niceDate(o.date) : 'תאריך: עוד לא ידוע') + '</span>' +
+    '<span class="badge warn">⏳ הזוג עוד לא מילא את השאלון</span></div>' +
+    '<div class="notes">' + esc(info.join(' • ')) + '</div>' +
+    '<div class="mynotes"><button class="linkbtn" data-copy="' + esc(o.url) + '">📋 העתקת הקישור לזוג</button>' +
+    (o.phone && phoneWa(o.phone) ? '<a class="linkbtn" href="https://wa.me/' + phoneWa(o.phone) + '" target="_blank" rel="noopener">💬 ' + esc(o.phone) + '</a>' : '') +
+    '<button class="linkbtn delev" data-deloffer="' + esc(o.token) + '" title="מחיקת הקישור">מחיקה</button></div></article>';
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('button[data-deloffer]'); if (!b) return;
+  ev.stopPropagation();
+  if (!confirm('למחוק את הקישור לזוג? אחרי המחיקה הם לא יוכלו למלא אותו.')) return;
+  const t = b.dataset.deloffer; b.closest('article').classList.add('busy');
+  api('offerdel', { key: KEY, token: t }).then(() => { DATA.offerCards = (DATA.offerCards || []).filter(o => o.token !== t); render(); toast('הקישור נמחק'); })
+    .catch(e => { toast('לא נמחק: ' + (e.message || e)); render(); });
+}, true);
+
 function card(e, mode) {
   const n = daysTo(e.date);
   // the calendar's notes, without what the card already shows (second shooter, the venue, the preparation place)
@@ -462,6 +486,15 @@ function render() {
     if ($(id + '-count')) $(id + '-count').textContent = list.length ? '(' + list.length + ')' : '';
   };
   fill('upcoming', upcoming, 'אין חתונות סגורות ביומן קדימה.');
+  // questionnaire links the couple has not filled yet: a card of their own, in the date order (no date: first)
+  const oc = DATA.offerCards || [];
+  if (oc.length) {
+    const items = upcoming.map(e => ({ d: e.date, h: card(e) })).concat(oc.map(o => ({ d: o.date || '0000', h: offerCard(o) })));
+    items.sort((a, b) => a.d.localeCompare(b.d));
+    $('upcoming-box').hidden = false;
+    $('upcoming').innerHTML = items.map(i => i.h).join('');
+    $('upcoming-count').textContent = '(' + items.length + ')';
+  }
   fill('after', after, 'אין חתונות שמחכות לעריכה.');
   const lo = DATA.lielOrphans || [];
   $('albums-box').hidden = !albums.length && !lo.length;
