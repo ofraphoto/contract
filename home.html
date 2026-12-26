@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=5"></script>
+<script src="tasks.js?v=6"></script>
 <title>עֹפרה צלמת · המערכת שלי</title>
 <base target="_top">
 <style>
@@ -153,7 +153,7 @@ function summary(d) {
   const alb = d.events.filter(e => e.past && delivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel));
   // exactly the list of the events screen (tasks.js), one line per wedding
   TODAY = d.today; DELIVERY = D;
-  const todo = todoItems(d.events).map(i => [i.lvl === 'err', nameOf(i.e), i.t]);
+  const todo = todoItems(d.events).concat(offerTodo(d)).map(i => [i.lvl === 'err', nameOf(i.e), i.t]);
 
   $('s-up').textContent = up.length; $('s-edit').textContent = edit.length;
   $('s-alb').textContent = alb.length + (d.lielOrphans || []).length; $('s-todo').textContent = todo.length;

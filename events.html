@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=5"></script>
+<script src="tasks.js?v=6"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -391,7 +391,7 @@ function offerCard(o) {
   const name = nm.length === 2 ? nm[0] + ' ו' + nm[1] : (nm[0] || 'זוג חדש');
   const info = ['מיקום החתונה: ' + (o.venue || 'עוד לא ידוע')];
   if (o.prep) info.push('מיקום התארגנות: ' + o.prep);
-  return '<article class="ev future offerc" id="of-' + esc(o.token) + '"><div class="top"><span class="name">' + esc(name) + '</span>' +
+  return '<article class="ev future offerc" id="ev-offer:' + esc(o.token) + '"><div class="top"><span class="name">' + esc(name) + '</span>' +
     '<span class="when">' + (o.date ? niceDate(o.date) : 'תאריך: עוד לא ידוע') + '</span>' +
     '<span class="badge warn">⏳ הזוג עוד לא מילא את השאלון</span></div>' +
     '<div class="notes">' + esc(info.join(' • ')) + '</div>' +
@@ -513,7 +513,7 @@ function render() {
     '<span class="when">' + esc(CT[c.status]) + '</span></div></div>').join('');
 
   // to-do list
-  const items = todoItems(ev);                                  // the same list as on the home screen (tasks.js)
+  const items = todoItems(ev).concat(offerTodo(DATA));                                  // the same list as on the home screen (tasks.js)
   $('todo').hidden = false;
   $('todo').innerHTML = items.length
     ? '<h3>דורש טיפול</h3><ul>' + items.map(i =>

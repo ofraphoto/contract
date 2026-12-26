@@ -69,6 +69,13 @@ function issues(e) {
   return out;
 }
 
+// a questionnaire link the couple has not filled yet: a line of its own in the to-do list
+function offerName(o) { const nm = [o.bride, o.groom].map(s => String(s || '').trim().split(/\s+/)[0]).filter(Boolean); return nm.length === 2 ? nm[0] + ' ו' + nm[1] : (nm[0] || 'זוג חדש'); }
+function offerTodo(d) {
+  return ((d && d.offerCards) || []).map(o => ({ e: { id: 'offer:' + o.token, name: offerName(o), title: offerName(o), notes: [], form: null, manual: {}, date: o.date || '' },
+    lvl: 'warn', t: 'הזוג עוד לא מילא את השאלון' + (o.date ? '' : ' · עוד אין תאריך') }));
+}
+
 /** The to-do list: one line per wedding (upcoming, and after the wedding until the gallery is sent). */
 function todoItems(ev) {
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
