@@ -84,8 +84,8 @@
     <section class="card">
       <h2>הזוג</h2>
       <div class="grid">
-        <label class="f">שם מלא של הכלה <span class="req">*</span><input name="bride" required autocomplete="off"><span class="hint"></span></label>
-        <label class="f">שם מלא של החתן<input name="groom" autocomplete="off"><span class="hint"></span></label>
+        <label class="f">שם מלא של הכלה <span class="req">*</span><input name="bride" required autocomplete="off" placeholder="שם פרטי ושם משפחה"><span class="hint"></span></label>
+        <label class="f">שם מלא של החתן <span class="req">*</span><input name="groom" required autocomplete="off" placeholder="שם פרטי ושם משפחה"><span class="hint"></span></label>
         <label class="f">טלפון של הכלה <span class="req">*</span><input name="phoneBride" type="tel" inputmode="tel" required dir="ltr"><span class="hint"></span></label>
         <label class="f">טלפון של החתן <span class="req">*</span><input name="phoneGroom" type="tel" inputmode="tel" required dir="ltr"><span class="hint"></span></label>
       </div>
@@ -181,12 +181,14 @@ if (O) {
       if (document.getElementById('couple').hidden) showNames(o.bride, o.groom);
     }).catch(e => { document.body.classList.remove('wait'); document.getElementById('err').textContent = e.message || e; });
 }
-const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את שם הכלה', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };
+const REQ = { venue: 'נא למלא את מיקום האירוע', bride: 'נא למלא את השם המלא של הכלה', groom: 'נא למלא את השם המלא של החתן', phoneBride: 'נא למלא טלפון', phoneGroom: 'נא למלא טלפון' };
 function check() {
   let ok = true;
   form.querySelectorAll('label.f').forEach(l => { l.classList.remove('bad'); l.querySelector('.hint').textContent = ''; });
   const bad = (name, msg) => { const l = form.elements[name].closest('label'); l.classList.add('bad'); l.querySelector('.hint').textContent = msg; if (ok) form.elements[name].focus(); ok = false; };
   Object.keys(REQ).forEach(k => { if (!form.elements[k].value.trim()) bad(k, REQ[k]); });
+  // full names: a first name and a family name
+  ['bride', 'groom'].forEach(k => { const v = form.elements[k].value.trim(); if (v && v.split(/\s+/).length < 2) bad(k, 'נא לכתוב שם פרטי ושם משפחה'); });
   ['phoneBride', 'phoneGroom'].forEach(k => { const v = form.elements[k].value.replace(/[^\d]/g, ''); if (form.elements[k].value.trim() && v.length < 9) bad(k, 'מספר הטלפון לא נראה שלם'); });
   const em = form.elements.email.value.trim(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) bad('email', 'כתובת המייל לא נראית תקינה');
   return ok;
