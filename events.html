@@ -348,10 +348,9 @@ function projSteps(e) {
   out.push({ key: 'deposit', cls: m.deposit ? 'done' : (n <= 7 ? 'now' : '') });
   out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });
   if (e.past) {
-    out.push({ key: 'review', cls: m.review || g ? 'done' : 'now', text: 'העריכה הסתיימה' });
     if (g) out.push({ cls: 'done', text: 'גלריה עלתה ל-wfolio ' + g.created.split('-').reverse().slice(0, 2).join('.'), href: g.url, newTab: true });
     if (g && g.views > 0) out.push({ cls: 'done', text: 'נשלחה · ' + g.views + ' צפיות', href: g.url, newTab: true });
-    else out.push({ key: 'delivered', cls: m.delivered ? 'done' : (m.review || g ? 'now' : ''), text: 'הגלריה נשלחה' });
+    else out.push({ key: 'delivered', cls: m.delivered ? 'done' : 'now', text: 'הגלריה נשלחה' });
     out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= -1 ? 'now' : '') });   // as in a wedding
     out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : ''), text: 'קבלה על היתרה' });
   } else out.push({ key: 'paid', cls: m.paid ? 'done' : '' });
