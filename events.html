@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=4"></script>
+<script src="tasks.js?v=5"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -278,7 +278,7 @@ function preSteps(e) {
   if (sec) out.push({ second: true, cls: 'done', text: 'צלם שני: ' + sec });
   else out.push({ second: true, cls: n <= 14 ? 'now' : '', text: 'שיבוץ צלם שני' });
   out.push({ key: 'call', cls: m.call ? 'done' : (n <= 7 ? 'late' : n <= 30 ? 'now' : '') });
-  out.push({ key: 'paid', cls: m.paid ? 'done' : '' });   // a reminder only from the day after the wedding
+  out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= -1 ? 'now' : '') });   // waits for her from the day after the wedding
   if (n <= 0 || m.paid) out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : '') });
   return out;
 }
@@ -352,9 +352,9 @@ function projSteps(e) {
     if (g) out.push({ cls: 'done', text: 'גלריה עלתה ל-wfolio ' + g.created.split('-').reverse().slice(0, 2).join('.'), href: g.url, newTab: true });
     if (g && g.views > 0) out.push({ cls: 'done', text: 'נשלחה · ' + g.views + ' צפיות', href: g.url, newTab: true });
     else out.push({ key: 'delivered', cls: m.delivered ? 'done' : (m.review || g ? 'now' : ''), text: 'הגלריה נשלחה' });
-    out.push({ key: 'paid', cls: m.paid ? 'done' : 'now', text: 'היתרה שולמה' });
+    out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= -1 ? 'now' : '') });   // as in a wedding
     out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : ''), text: 'קבלה על היתרה' });
-  } else out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= 1 ? 'now' : ''), text: 'היתרה שולמה' });
+  } else out.push({ key: 'paid', cls: m.paid ? 'done' : '' });
   return out;
 }
 
@@ -405,7 +405,6 @@ function card(e, mode) {
   const dayBtn = !e.project && !e.past ? '<a class="daybtn' + (ds.final ? ' final' : ds.has ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
     (ds.final ? '📋 סיכום שיחת התכנון והלו"ז' : ds.has ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
-  if (e.project && e.past && !e.manual.paid) html += '<div class="notes paynote">💰 צריכים לשלם את היתרה</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
   // publishing the photos: allowed unless she marked otherwise (a click switches)
   const pub = e.manual.noPublish ? '<button class="pubtag no" data-ev="' + esc(e.id) + '" data-k="noPublish" title="לחיצה מחזירה לאישור פרסום">🚫 לא לפרסם</button>'

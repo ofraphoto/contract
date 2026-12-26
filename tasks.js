@@ -17,7 +17,7 @@ function projIssues(e) {
     if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
     else if (left <= 10) out.push({ lvl: left <= 5 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
   }
-  if (e.past && !m.paid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'צריכים לשלם את היתרה' });
+  if (e.past && !m.paid && n <= -1) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'היתרה עדיין לא שולמה' });   // as in a wedding
   if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
   return out;
 }                  // she confirmed: the cards of every wedding until this day were copied
@@ -62,7 +62,7 @@ function issues(e) {
     else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
     // only weddings the Mac automation follows, and only while there is no taste or gallery yet
     if (!e.mac && !e.taste && !m.taste && !e.gallery && e.date >= AUTO_START && e.date > COPIED_UNTIL && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
-    if (!m.paid && n <= -1) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
+    if (!m.paid && n <= -1) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'היתרה עדיין לא שולמה' });
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
     if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
   }
