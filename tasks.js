@@ -2,7 +2,9 @@
 // Uses from the page: daysTo, TODAY, DELIVERY, isDelivered.
 const AUTO_START = '2026-12-01';                    // the Mac automation runs for weddings from this date
 const COPIED_UNTIL = '2026-12-08';
-const PROJECT_DAYS = 30;                            // a small shoot (Tomato in the calendar): the gallery within a month
+const PROJECT_DAYS = 30;
+// the day the gallery is due: a small shoot a month after it, a wedding DELIVERY days after it
+function dueDate(e) { const d = new Date(e.date + 'T12:00:00'); d.setDate(d.getDate() + (e.project ? PROJECT_DAYS : DELIVERY)); return d.toISOString().slice(0, 10); }                            // a small shoot (Tomato in the calendar): the gallery within a month
 
 // what a small shoot needs from her
 function projIssues(e) {
@@ -15,7 +17,7 @@ function projIssues(e) {
     if (left < 0) out.push({ lvl: 'err', t: 'עבר המועד לשליחת הגלריה (' + (-left) + ' ימים)' });
     else if (left <= 10) out.push({ lvl: left <= 5 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
   }
-  if (e.past && !m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
+  if (e.past && !m.paid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'צריכים לשלם את היתרה' });
   if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
   return out;
 }                  // she confirmed: the cards of every wedding until this day were copied
@@ -44,7 +46,6 @@ function issues(e) {
   if (!e.past) {
     if (e.tentative) return out;
     if (e.form && !e.contract && !m.paper) out.push({ lvl: 'warn', t: 'מילאו את הטופס, אפשר להשלים מחיר ולשלוח חוזה' });
-    if (!m.paid && n <= 1) out.push({ lvl: 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
     // a questionnaire link was sent: an open task until they fill it; a contract: an open task until it is signed
     if (!e.contract && !m.paper) { if (e.offer) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא מילא את השאלון' }); else if (n <= 90) out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'אין עדיין חוזה' }); }
     else if (e.contract && e.contract.status !== 'signed') out.push({ lvl: n <= 30 ? 'err' : 'warn', t: 'הזוג עוד לא חתם על החוזה' });
@@ -61,7 +62,7 @@ function issues(e) {
     else if (left <= 14) out.push({ lvl: left <= 7 ? 'err' : 'warn', t: 'נשארו ' + left + ' ימים לשליחת הגלריה' });
     // only weddings the Mac automation follows, and only while there is no taste or gallery yet
     if (!e.mac && !e.taste && !m.taste && !e.gallery && e.date >= AUTO_START && e.date > COPIED_UNTIL && n <= -2) out.push({ lvl: 'warn', t: 'הכרטיסים עוד לא הועתקו למחשב' });
-    if (!m.paid && n <= -3) out.push({ lvl: 'warn', t: 'יתרת התשלום לא סומנה כשולמה' });
+    if (!m.paid && n <= -1) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'לשלוח תזכורת על יתרת התשלום' });
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
     if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
   }
@@ -71,7 +72,7 @@ function issues(e) {
 /** The to-do list: one line per wedding (upcoming, and after the wedding until the gallery is sent). */
 function todoItems(ev) {
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
-  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => dueDate(a).localeCompare(dueDate(b)));
   const items = [];
   [...upcoming, ...after].forEach(e => { const is = issues(e); if (is.length)
     items.push({ e, sec: is.some(i => i.sec), lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });

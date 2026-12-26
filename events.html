@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=3"></script>
+<script src="tasks.js?v=4"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -138,6 +138,7 @@
 /* small shoots: in the same lists, in Tomato */
 .ev.proj.future { border-inline-start-color:#d0604a; }
 .ev.proj.past { border-inline-start-color:#dc9a88; background:#f8ece7; }
+.paynote { color:var(--err); font-weight:600; }
 .ptag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:#fbe3dc; color:#b4533a; white-space:nowrap; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
 </style>
@@ -277,7 +278,7 @@ function preSteps(e) {
   if (sec) out.push({ second: true, cls: 'done', text: 'צלם שני: ' + sec });
   else out.push({ second: true, cls: n <= 14 ? 'now' : '', text: 'שיבוץ צלם שני' });
   out.push({ key: 'call', cls: m.call ? 'done' : (n <= 7 ? 'late' : n <= 30 ? 'now' : '') });
-  out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= 1 ? 'now' : '') });
+  out.push({ key: 'paid', cls: m.paid ? 'done' : '' });   // a reminder only from the day after the wedding
   if (n <= 0 || m.paid) out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : '') });
   return out;
 }
@@ -404,6 +405,7 @@ function card(e, mode) {
   const dayBtn = !e.project && !e.past ? '<a class="daybtn' + (ds.final ? ' final' : ds.has ? ' has' : '') + '" href="day.html?event=' + encodeURIComponent(e.id) + '#' + encodeURIComponent(KEY) + '">' +
     (ds.final ? '📋 סיכום שיחת התכנון והלו"ז' : ds.has ? '🕐 המשך שיחת התכנון והלו"ז' : '🕐 שיחת תכנון ובניית לו"ז') + '</a>' : '';
   if (notes) html += '<div class="notes">' + esc(notes) + '</div>';
+  if (e.project && e.past && !e.manual.paid) html += '<div class="notes paynote">💰 צריכים לשלם את היתרה</div>';
   const mine = String(e.myNotes || '').split('\n').filter(l => l.trim());   // her own notes, added from the card
   // publishing the photos: allowed unless she marked otherwise (a click switches)
   const pub = e.manual.noPublish ? '<button class="pubtag no" data-ev="' + esc(e.id) + '" data-k="noPublish" title="לחיצה מחזירה לאישור פרסום">🚫 לא לפרסם</button>'
@@ -450,7 +452,7 @@ function render() {
   const ev = DATA.events;
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   const albumOpen = e => isDelivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel);
-  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => dueDate(a).localeCompare(dueDate(b)));   // the gallery due first is first
   const albums = ev.filter(e => e.past && albumOpen(e)).sort((a, b) => a.date.localeCompare(b.date));
   const done = ev.filter(e => e.past && isDelivered(e) && !albumOpen(e)).sort((a, b) => b.date.localeCompare(a.date));
   const tent = ev.filter(e => !e.past && e.tentative).sort((a, b) => a.date.localeCompare(b.date));
