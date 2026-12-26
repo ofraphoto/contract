@@ -164,7 +164,7 @@ if (O) {
   };
   const fill = (k, v) => { const el = form.elements[k]; if (v && el && !el.value.trim()) el.value = v; };
   showNames(Q.get('b'), Q.get('g'));
-  fill('venue', Q.get('v')); fill('prep', Q.get('r')); fill('bride', Q.get('b')); fill('groom', Q.get('g'));
+  fill('venue', Q.get('v')); fill('prep', Q.get('r'));   // the names she typed show on top only: the couple writes their full names
   if (qp) agreed(Number(qp).toLocaleString('en-US'), qt ? Number(qt).toLocaleString('en-US') : '', Number(Number(qp) + Number(qt || 0)).toLocaleString('en-US'));
   fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'offerview', o: O }) }).then(r => r.json()).then(j => {
@@ -177,7 +177,7 @@ if (O) {
       document.body.classList.remove('wait');
       if (o.date && !form.elements.date.value) form.elements.date.value = o.date;
       if (o.total) agreed(o.total, o.travel, o.sum || o.total, o.note);
-      ['venue', 'prep', 'bride', 'groom'].forEach(k => fill(k, o[k]));     // what she filled in, for links made before the details were in them
+      ['venue', 'prep'].forEach(k => fill(k, o[k]));     // what she filled in, for links made before the details were in them
       if (document.getElementById('couple').hidden) showNames(o.bride, o.groom);
     }).catch(e => { document.body.classList.remove('wait'); document.getElementById('err').textContent = e.message || e; });
 }
