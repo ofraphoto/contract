@@ -200,11 +200,11 @@ const ago = sec => { const m = Math.round((Date.now() / 1000 - sec) / 60); if (m
 
 // ---- stages
 // manual stages she ticks herself (saved in Google with the time they were ticked)
-const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום', second: 'צלם שני שובץ',
+const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 'מקדמה התקבלה', call: 'שיחת תיאום התקיימה', second: 'צלם שני שובץ',
                 paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נשלחה',
-                albumStart: 'עיצוב אלבום', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
+                albumStart: 'עיצוב האלבום התחיל', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
                 receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה', copied: 'כרטיסים הועתקו', noPublish: 'לא לפרסם',
-                secondPaid: 'תשלום לצלם שני', secondReceipt: 'קבלה מצלם שני' };
+                secondPaid: 'שולם לצלם השני', secondReceipt: 'התקבלה קבלה מהצלם השני' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
 // the couple's names from the booking form (the calendar title is often short, e.g. "מוריה")
 function displayName(e) {
@@ -297,8 +297,8 @@ function postSteps(e) {
   // the price she closed with, and whether it includes VAT, e.g. "1,500 ₪ + מע"מ"
   const sp = String(e.secondInfo || (e.form && e.form.second) || '').match(/(\d[\d,]*)\s*(.*)$/);
   const spTxt = sp ? Number(sp[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (sp[2] ? ' ' + sp[2].trim() : '') : '';
-  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : ''), text: sn ? 'תשלום ל' + sn + (spTxt ? ' · ' + spTxt : '') : undefined });
-  out.push({ key: 'secondReceipt', cls: m.secondReceipt ? 'done' : (m.secondPaid ? 'now' : ''), text: sn ? 'קבלה מ' + sn : undefined });
+  out.push({ key: 'secondPaid', cls: m.secondPaid ? 'done' : (n <= -1 ? 'now' : ''), text: sn ? 'שולם ל' + sn + (spTxt ? ' · ' + spTxt : '') : undefined });
+  out.push({ key: 'secondReceipt', cls: m.secondReceipt ? 'done' : (m.secondPaid ? 'now' : ''), text: sn ? 'התקבלה קבלה מ' + sn : undefined });
   const photos = Number(w.photos || 0), edited = Number(w.edited_count || 0);
   const auto = [
     ['imported', 'יובא ללייטרום'],
@@ -350,13 +350,34 @@ function projSteps(e) {
   out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });
   if (e.past) {
     out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= -1 ? 'now' : '') });   // as in a wedding
-    out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : ''), text: 'קבלה על היתרה' });
+    out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : '') });
     // the gallery: last
     if (g) out.push({ cls: 'done', text: 'גלריה עלתה ל-wfolio ' + g.created.split('-').reverse().slice(0, 2).join('.'), href: g.url, newTab: true });
     if (g && g.views > 0) out.push({ cls: 'done', text: 'נשלחה · ' + g.views + ' צפיות', href: g.url, newTab: true });
     else out.push({ key: 'delivered', cls: m.delivered ? 'done' : 'now', text: 'הגלריה נשלחה' });
   } else out.push({ key: 'paid', cls: m.paid ? 'done' : '' });
   return out;
+}
+
+// the closed status line shows what is next as a task ("לשלוח גלריה"); the buttons inside say what happened ("גלריה נשלחה")
+const TODO = { deposit: 'לוודא שהמקדמה התקבלה', receiptDeposit: 'לשלוח קבלה על המקדמה', call: 'לקיים שיחת תיאום', paid: 'לקבל את היתרה',
+  receiptFinal: 'לשלוח קבלה על היתרה', delivered: 'לשלוח גלריה', taste: 'לשלוח טעימה', copied: 'להעתיק את הכרטיסים למחשב', editor: 'להעביר לעורכת',
+  culled: 'לחכות לסינון', review: 'לבדוק את העריכה', albumStart: 'להתחיל לעצב אלבום', albumOrdered: 'להזמין את האלבום', albumDone: 'למסור את האלבום',
+  paper: 'לסמן חוזה חתום', secondPaid: 'לשלם לצלם השני', secondReceipt: 'לקבל קבלה מהצלם השני' };
+function todoText(s) {
+  const t = String(s.text || LABEL[s.key] || '');
+  if (s.key === 'secondPaid' && /^שולם ל/.test(t)) return t.replace(/^שולם ל/, 'לשלם ל');
+  if (s.key === 'secondReceipt' && /^התקבלה קבלה מ/.test(t)) return t.replace(/^התקבלה קבלה מ/, 'לקבל קבלה מ');
+  if (s.key === 'delivered' && /^נשלחה לזוג\?/.test(t)) return 'לשלוח את הגלריה לזוג';
+  if (s.key && TODO[s.key]) return TODO[s.key];
+  if (s.second) return 'לשבץ צלם שני';
+  if (/^יצירת חוזה/.test(t)) return 'ליצור חוזה';
+  if (/^שאלון נשלח/.test(t)) return 'לוודא שהזוג ממלא את השאלון';
+  if (/^(חוזה נשלח|הזוג פתח את החוזה)/.test(t)) return 'לוודא שהזוג חותם על החוזה';
+  if (/^לא סגור/.test(t)) return 'לסגור את האירוע';
+  if (/^טעימה עלתה/.test(t)) return 'לשלוח את הטעימה לזוג';
+  if (s.auto) return 'בתהליך: ' + t;                 // the Mac's steps: they happen by themselves
+  return t;
 }
 
 function stepHtml(s, e) {
@@ -462,7 +483,7 @@ function card(e, mode) {
   html += '<details class="stepbox" data-sid="' + esc(sid) + '"' + (OPEN_STEPS.has(sid) ? ' open' : '') + '><summary>' +
     '<span class="sb-t">סטטוס התקדמות</span><span class="sb-n">' + done + '/' + all.length + '</span>' +
     '<span class="sb-bar"><i style="width:' + (all.length ? Math.round(100 * done / all.length) : 0) + '%"></i></span>' +
-    (urgent.length ? '<span class="sb-next">' + urgent.slice(0, 2).map(s => '<span class="' + (/late/.test(s.cls) ? 'late' : 'now') + '">' + esc(s.text || LABEL[s.key]) + '</span>').join('') + (urgent.length > 2 ? '<span class="more">+' + (urgent.length - 2) + '</span>' : '') + '</span>' : '<span class="sb-ok">הכול מסודר ✓</span>') +
+    (urgent.length ? '<span class="sb-next">' + urgent.slice(0, 2).map(s => '<span class="' + (/late/.test(s.cls) ? 'late' : 'now') + '">' + esc(todoText(s)) + '</span>').join('') + (urgent.length > 2 ? '<span class="more">+' + (urgent.length - 2) + '</span>' : '') + '</span>' : '<span class="sb-ok">הכול מסודר ✓</span>') +
     '</summary><div class="steps">' + list.map(s => stepHtml(s, e)).join('') + '</div>' +
     (pre.length ? '<div class="row-label">נשאר מלפני החתונה</div><div class="steps">' + pre.map(s => stepHtml(s, e)).join('') + '</div>' : '') +
     '</details>';
