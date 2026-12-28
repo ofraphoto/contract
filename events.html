@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=7"></script>
+<script src="tasks.js?v=8"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -291,7 +291,7 @@ function postSteps(e) {
   if (t && t.views > 0) out.push({ cls: 'done', text: 'טעימה נשלחה ' + t.created.split('-').reverse().slice(0, 2).join('.'), href: t.url, newTab: true });
   else if (m.taste) out.push({ key: 'taste', cls: 'done' });
   else if (t) out.push({ cls: 'now', text: 'טעימה עלתה, עוד לא נצפתה', href: t.url, newTab: true });
-  else out.push({ key: 'taste', cls: n <= -2 ? 'now' : '' });
+  else out.push({ key: 'taste', cls: isDelivered(e) || n > -1 ? '' : (n <= -7 ? 'late' : 'now') });   // a task from the day after the wedding until sent
   // the second shooter, after the wedding: she paid them, and got their receipt
   const sn = String(e.secondInfo || (e.form && e.form.second) || e.secondName || '').replace(/[\d+,.₪].*$/, '').trim();   // the second shooter's name, without the price
   // the price she closed with, and whether it includes VAT, e.g. "1,500 ₪ + מע"מ"
@@ -319,7 +319,8 @@ function postSteps(e) {
   }
   auto.forEach(([k, t]) => {
     const done = (!!w[k] && !(k === 'mega' && w.backup_missing)) || (tasted && (k === 'copied' || k === 'imported')) || (k === 'copied' && e.date <= COPIED_UNTIL);
-    out.push({ cls: done ? 'done' : (!open ? 'now' : ''), text: t, auto: true });
+    // "הועלה למסננת" is a task only once the taste was sent (the Mac sends to the culler after it)
+    out.push({ cls: done ? 'done' : (!open && (k !== 'culler' || tasted) ? 'now' : ''), text: t, auto: true });
     if (!done) open = true;
   });
   // "סינון חזר" and "בדיקת עריכה" were taken off (her request); "אצל העורך" ticks itself when the catalog is in MEGA /יעל

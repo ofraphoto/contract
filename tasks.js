@@ -35,7 +35,7 @@ function issues(e) {
     out.push({ lvl: 'err', t: 'בטופס התאריך הוא ' + e.form.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
   if (e.contract && e.contract.date && e.contract.date !== e.date)
     out.push({ lvl: 'err', t: 'בחוזה התאריך הוא ' + e.contract.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
-  if (e.past && n >= -30 && n <= -3 && !m.taste && !(e.taste && e.taste.views > 0))
+  if (e.past && n <= -1 && !isDelivered(e) && !m.taste && !(e.taste && e.taste.views > 0))   // from the day after the wedding until sent
     out.push({ lvl: n <= -7 ? 'err' : 'warn', t: e.taste ? 'הטעימה עלתה, עוד לא נצפתה' : 'לשלוח טעימה' });
   if (!e.past) {
     if (e.tentative) return out;
