@@ -31,12 +31,6 @@ function secondPay(e) {
 function issues(e) {
   if (e.project) return projIssues(e);
   const n = daysTo(e.date), m = e.manual, out = [];
-  // after the wedding: paying the second shooter and getting their receipt stay open until ticked
-  if (e.past && e.date >= AUTO_START) {
-    const sp = secondPay(e);
-    if (!m.secondPaid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: (sp.name ? 'לשלם ל' + sp.name : 'לשלם לצלם השני') + (sp.price ? ' · ' + sp.price : '') });
-    if (!m.secondReceipt) out.push({ lvl: 'warn', t: 'לקבל קבלה מ' + (sp.name || 'הצלם השני') });
-  }
   if (e.form && e.form.date && e.form.date !== e.date)
     out.push({ lvl: 'err', t: 'בטופס התאריך הוא ' + e.form.date.split('-').reverse().join('.') + ' וביומן ' + e.date.split('-').reverse().join('.') });
   if (e.contract && e.contract.date && e.contract.date !== e.date)
@@ -65,6 +59,12 @@ function issues(e) {
     if (!m.paid && n <= -1) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: 'היתרה עדיין לא שולמה' });
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
     if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
+  }
+  // after the wedding: paying the second shooter and getting their receipt stay open until ticked (after the couple's balance)
+  if (e.past && e.date >= AUTO_START) {
+    const sp = secondPay(e);
+    if (!m.secondPaid) out.push({ lvl: n <= -7 ? 'err' : 'warn', t: (sp.name ? 'לשלם ל' + sp.name : 'לשלם לצלם השני') + (sp.price ? ' · ' + sp.price : '') });
+    if (!m.secondReceipt) out.push({ lvl: 'warn', t: 'לקבל קבלה מ' + (sp.name || 'הצלם השני') });
   }
   return out;
 }

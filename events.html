@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=6"></script>
+<script src="tasks.js?v=7"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -277,7 +277,7 @@ function preSteps(e) {
   out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });
   const sec = e.secondInfo || (e.form && e.form.second) || e.secondName;
   if (sec) out.push({ second: true, cls: 'done', text: 'צלם שני: ' + sec });
-  else out.push({ second: true, cls: n <= 14 ? 'now' : '', text: 'שיבוץ צלם שני' });
+  else out.push({ second: true, cls: n <= 14 ? 'late' : 'now', text: 'שיבוץ צלם שני' });   // a task until a second shooter is set
   out.push({ key: 'call', cls: m.call ? 'done' : (n <= 7 ? 'late' : n <= 30 ? 'now' : '') });
   out.push({ key: 'paid', cls: m.paid ? 'done' : (n <= -1 ? 'now' : '') });   // waits for her from the day after the wedding
   if (n <= 0 || m.paid) out.push({ key: 'receiptFinal', cls: m.receiptFinal ? 'done' : (m.paid ? 'now' : '') });
@@ -478,7 +478,7 @@ function card(e, mode) {
     pre = preSteps(e).filter(s => s.cls !== 'done' && ['paid', 'deposit', 'receiptDeposit', 'receiptFinal'].indexOf(s.key) >= 0);
   } else list = preSteps(e);
   const all = list.concat(pre), done = all.filter(s => s.cls === 'done').length;
-  const urgent = all.filter(s => /now|late|action/.test(s.cls));   // what waits for her shows even when it is closed
+  const urgent = all.filter(s => /now|late|action/.test(s.cls)).sort((a, b) => (b.second ? 1 : 0) - (a.second ? 1 : 0));   // no second shooter: first   // what waits for her shows even when it is closed
   const sid = (mode || '') + ':' + e.id;
   html += '<details class="stepbox" data-sid="' + esc(sid) + '"' + (OPEN_STEPS.has(sid) ? ' open' : '') + '><summary>' +
     '<span class="sb-t">סטטוס התקדמות</span><span class="sb-n">' + done + '/' + all.length + '</span>' +
