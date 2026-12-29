@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=10"></script>
+<script src="tasks.js?v=11"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -336,10 +336,9 @@ function postSteps(e) {
   else out.push({ key: 'delivered', cls: m.delivered ? 'done' : (!open || g ? 'now' : ''), text: g && !m.delivered ? 'נשלחה לזוג? (עוד אין צפיות)' : '' });
   // the album, once the gallery was delivered
   if (isDelivered(e)) {
-    out.push({ key: 'albumStart', cls: m.albumStart || e.liel || m.albumOrdered ? 'done' : '' });
+    // only "אלבום הוזמן" (her request 29.12): ticks itself from Liel's order e-mails, or by hand
     if (e.liel) out.push({ cls: 'done', text: 'אלבום הוזמן מליאל #' + e.liel.no, auto: true });
-    else out.push({ key: 'albumOrdered', cls: m.albumOrdered ? 'done' : (m.albumStart ? 'now' : '') });
-    out.push({ key: 'albumDone', cls: m.albumDone ? 'done' : (e.liel || m.albumOrdered ? 'now' : '') });
+    else out.push({ key: 'albumOrdered', cls: m.albumOrdered ? 'done' : '' });
   }
   return out;
 }
@@ -497,13 +496,13 @@ let DATA = null, DELIVERY = 60;
 function render() {
   const ev = DATA.events;
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
-  const albumOpen = e => isDelivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel);
+  const albumOpen = e => false;   // no "album in progress" stage any more (only "אלבום הוזמן")
   const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => dueDate(a).localeCompare(dueDate(b)));   // the gallery due first is first
   const albums = ev.filter(e => e.past && albumOpen(e)).sort((a, b) => a.date.localeCompare(b.date));
   const done = ev.filter(e => e.past && isDelivered(e) && !albumOpen(e)).sort((a, b) => b.date.localeCompare(a.date));
   const tent = ev.filter(e => !e.past && e.tentative).sort((a, b) => a.date.localeCompare(b.date));
 
-  $('sub').textContent = upcoming.length + ' חתונות קרובות · ' + after.length + ' בעריכה · ' + (albums.length + (DATA.lielOrphans || []).length) + ' אלבומים';
+  $('sub').textContent = upcoming.length + ' חתונות קרובות · ' + after.length + ' בעריכה';
   const fill = (id, list, msg) => {
     $(id + '-box').hidden = !list.length && !msg;
     $(id).innerHTML = list.length ? list.map(e => card(e)).join('') : '<div class="empty">' + (msg || '') + '</div>';
@@ -521,7 +520,7 @@ function render() {
   }
   fill('after', after, 'אין חתונות שמחכות לעריכה.');
   const lo = DATA.lielOrphans || [];
-  $('albums-box').hidden = !albums.length && !lo.length;
+  $('albums-box').hidden = true;   // the "אלבומים בתהליך" list was taken off with "אלבום נמסר"
   $('albums-count').textContent = '(' + (albums.length + lo.length) + ')';
   $('albums').innerHTML = albums.map(e => card(e, 'album')).join('') + lo.map(o =>
     '<article class="ev past" id="ev-' + esc(o.id) + '"><div class="top"><span class="name">' + esc(o.couple) + '</span>' +
