@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=8"></script>
+<script src="tasks.js?v=9"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -204,7 +204,7 @@ const LABEL = { paper: 'יש חוזה חתום מחוץ למערכת', deposit: 
                 paid: 'יתרה שולמה', culled: 'סינון חזר', editor: 'אצל העורך', review: 'בדיקת עריכה', delivered: 'גלריה נשלחה',
                 albumStart: 'עיצוב האלבום התחיל', albumOrdered: 'אלבום הוזמן', albumDone: 'אלבום נמסר', taste: 'טעימה נשלחה', swap: 'החלפת חתן וכלה',
                 receiptDeposit: 'קבלה על המקדמה נשלחה', receiptFinal: 'קבלה על היתרה נשלחה', copied: 'כרטיסים הועתקו', noPublish: 'לא לפרסם',
-                secondPaid: 'שולם לצלם השני', secondReceipt: 'התקבלה קבלה מהצלם השני' };
+                secondPaid: 'שולם לצלם השני', secondReceipt: 'התקבלה קבלה מהצלם השני', cheers: 'הרמנו כוסית לחיים 🥂' };
 // the gallery counts as delivered when ticked, or when its wfolio gallery already has views
 // the couple's names from the booking form (the calendar title is often short, e.g. "מוריה")
 function displayName(e) {
@@ -275,6 +275,7 @@ function preSteps(e) {
   }
   out.push({ key: 'deposit', cls: m.deposit ? 'done' : ((e.contract && e.contract.status === 'signed') || m.paper ? 'now' : '') });
   out.push({ key: 'receiptDeposit', cls: m.receiptDeposit ? 'done' : (m.deposit ? 'now' : '') });
+  if (cheersOn(e)) out.push({ key: 'cheers', cls: m.cheers ? 'done' : 'now' });   // a glass raised once the contract is signed
   const sec = e.secondInfo || (e.form && e.form.second) || e.secondName;
   if (sec) out.push({ second: true, cls: 'done', text: 'צלם שני: ' + sec });
   else out.push({ second: true, cls: n <= 14 ? 'late' : 'now', text: 'שיבוץ צלם שני' });   // a task until a second shooter is set
@@ -364,7 +365,7 @@ function projSteps(e) {
 const TODO = { deposit: 'לוודא שהמקדמה התקבלה', receiptDeposit: 'לשלוח קבלה על המקדמה', call: 'לקיים שיחת תיאום', paid: 'לקבל את היתרה',
   receiptFinal: 'לשלוח קבלה על היתרה', delivered: 'לשלוח גלריה', taste: 'לשלוח טעימה', copied: 'להעתיק את הכרטיסים למחשב', editor: 'להעביר לעורכת',
   culled: 'לחכות לסינון', review: 'לבדוק את העריכה', albumStart: 'להתחיל לעצב אלבום', albumOrdered: 'להזמין את האלבום', albumDone: 'למסור את האלבום',
-  paper: 'לסמן חוזה חתום', secondPaid: 'לשלם לצלם השני', secondReceipt: 'לקבל קבלה מהצלם השני' };
+  paper: 'לסמן חוזה חתום', secondPaid: 'לשלם לצלם השני', secondReceipt: 'לקבל קבלה מהצלם השני', cheers: 'להרים כוסית לחיים 🥂' };
 function todoText(s) {
   const t = String(s.text || LABEL[s.key] || '');
   if (s.key === 'secondPaid' && /^שולם ל/.test(t)) return t.replace(/^שולם ל/, 'לשלם ל');

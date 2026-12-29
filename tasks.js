@@ -28,6 +28,13 @@ function secondPay(e) {
   const p = String(e.secondInfo || (e.form && e.form.second) || '').match(/(\d[\d,]*)\s*(.*)$/);
   return { name: s.replace(/[\d+,.₪].*$/, '').trim(), price: p ? Number(p[1].replace(/,/g, '')).toLocaleString('en-US') + ' ₪' + (p[2] ? ' ' + p[2].trim() : '') : '' };
 }
+// her custom (29.12): every wedding whose contract is signed from this day on gets a "לחיים" 🥂
+const CHEERS_FROM = '2026-12-29';
+function cheersOn(e) {
+  const m = e.manual || {};
+  const s = String((e.contract && e.contract.status === 'signed' && e.contract.signedAt) || m.paper || '').slice(0, 10);
+  return !e.project && s >= CHEERS_FROM ? s : '';
+}
 function issues(e) {
   if (e.project) return projIssues(e);
   const n = daysTo(e.date), m = e.manual, out = [];
@@ -49,6 +56,7 @@ function issues(e) {
     // from the moment the wedding is closed: a task until a second shooter is set
     if (!(e.secondInfo || (e.form && e.form.second) || e.secondName)) out.unshift({ lvl: 'err', sec: true, t: 'לסגור צלם שני' });   // very urgent: first
     if (m.deposit && !m.receiptDeposit) out.push({ lvl: 'warn', t: 'לשלוח קבלה על המקדמה' });
+    if (cheersOn(e) && !m.cheers) out.push({ lvl: 'warn', t: 'להרים כוסית לחיים 🥂' });
   } else if (!isDelivered(e)) {
     if (e.mac && e.mac.stuck) out.push({ lvl: 'err', t: 'נתקע במחשב: ' + e.mac.stuck });
     const left = DELIVERY + n;
