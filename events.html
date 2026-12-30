@@ -142,6 +142,8 @@
 .ev.offerc { border-inline-start:5px dashed #c9a27e; background:#fffdf9; }
 .ptag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:#fbe3dc; color:#b4533a; white-space:nowrap; }
 #after-box { margin-top: 34px; padding-top: 18px; border-top: 2px dashed #d8cbbb; }
+.search { width:100%; box-sizing:border-box; margin:6px 0 12px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:15px; background:#fff; }
+#q-none { margin:4px 2px 12px; }
 </style>
 </head>
 <body>
@@ -149,6 +151,8 @@
   <nav><a id="nav-home">בית</a><a class="on" id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
   <h1>ניהול אירועים</h1>
   <p class="sub" id="sub">טוען את האירועים מהיומן...</p>
+  <input id="q" type="search" class="search" placeholder="🔍 חיפוש לפי שם או תאריך" autocomplete="off">
+  <p class="muted" id="q-none" hidden>לא נמצאה חתונה כזו.</p>
 
   <section class="todo" id="todo" hidden></section>
 
@@ -726,6 +730,37 @@ try {
     document.body.appendChild(a);
   }
 } catch (e) {}
+
+// ---- search (30.12): the couple's names or the date, over what the board shows
+const qNorm = s => String(s || '').toLowerCase().replace(/[\u0591-\u05C7"'׳״]/g, '').replace(/\s+/g, ' ').trim();
+function dateKeys(iso) {
+  if (!iso) return '';
+  const [y, m, d] = String(iso).split('-'); if (!d) return '';
+  const dn = String(+d), mn = String(+m);
+  return [iso, dn + '.' + mn, dn + '.' + mn + '.' + y, dn + '.' + mn + '.' + y.slice(2), d + '.' + m, d + '.' + m + '.' + y].join(' ');
+}
+function applySearch() {
+  if (!DATA || !$('q')) return;
+  const parts = qNorm($('q').value).replace(/\//g, '.').split(' ').filter(Boolean);
+  const test = txt => { const t = qNorm(txt); return parts.every(p => t.includes(p)); };
+  let shown = 0;
+  (DATA.events || []).forEach(e => {
+    const el = document.getElementById('ev-' + e.id); if (!el) return;
+    const f = e.form || {};
+    const ok = !parts.length || test([displayName(e), e.name, e.title, f.bride, f.groom, dateKeys(e.date)].join(' '));
+    el.hidden = !ok; if (ok) shown++;
+  });
+  (DATA.offerCards || []).forEach(o => {
+    const el = document.getElementById('ev-offer:' + o.token); if (!el) return;
+    const ok = !parts.length || test([o.bride, o.groom, dateKeys(o.date)].join(' '));
+    el.hidden = !ok; if (ok) shown++;
+  });
+  if (parts.length) ['done-box', 'tent-box'].forEach(id => { if ($(id)) $(id).open = true; });
+  if ($('todo')) $('todo').style.display = parts.length ? 'none' : '';
+  $('q-none').hidden = !parts.length || shown > 0;
+}
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'q') applySearch(); });
+{ const render0 = render; render = function () { render0.apply(this, arguments); try { applySearch(); } catch (err) { console.error(err); } }; }
 </script>
 </body>
 </html>
