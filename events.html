@@ -151,10 +151,10 @@
   <nav><a id="nav-home">בית</a><a class="on" id="nav-ev">ניהול אירועים</a><a id="nav-ct">חוזים</a></nav>
   <h1>ניהול אירועים</h1>
   <p class="sub" id="sub">טוען את האירועים מהיומן...</p>
-
-  <section class="todo" id="todo" hidden></section>
   <input id="q" type="search" class="search" placeholder="🔍 חיפוש לפי שם או תאריך" autocomplete="off">
   <p class="muted" id="q-none" hidden>לא נמצאה חתונה כזו.</p>
+
+  <section class="todo" id="todo" hidden></section>
 
   <div id="upcoming-box" hidden><h2>חתונות קרובות <span class="count" id="upcoming-count"></span></h2><div id="upcoming"></div></div>
   <div id="after-box" hidden><h2>אחרי החתונה: בעריכה <span class="count" id="after-count"></span></h2><div id="after"></div></div>
@@ -742,7 +742,12 @@ function dateKeys(iso) {
 function applySearch() {
   if (!DATA || !$('q')) return;
   const parts = qNorm($('q').value).replace(/\//g, '.').split(' ').filter(Boolean);
-  const test = txt => { const t = qNorm(txt); return parts.every(p => t.includes(p)); };
+  // whole words ("גל" is not "טל" or "יובל"); a leading ו counts as part of the name ("יובל" finds "ויובל"); 3+ letters also match the start of a word
+  const test = txt => {
+    const words = qNorm(txt).split(/[\s,()\-–]+/).filter(Boolean);
+    const vars = words.concat(words.filter(w => /^ו./.test(w) && w.length > 2).map(w => w.slice(1)));
+    return parts.every(p => vars.some(w => w === p || (p.length >= 3 && w.startsWith(p))));
+  };
   let shown = 0;
   (DATA.events || []).forEach(e => {
     const el = document.getElementById('ev-' + e.id); if (!el) return;
