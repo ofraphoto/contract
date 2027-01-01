@@ -68,6 +68,11 @@ function issues(e) {
     if (m.paid && !m.receiptFinal) out.push({ lvl: 'warn', t: 'לשלוח קבלה על היתרה' });
     if (e.gallery && !e.gallery.views && daysTo(e.gallery.created) <= -2) out.push({ lvl: 'warn', t: 'הגלריה עלתה ל-wfolio ועוד לא נצפתה. נשלחה לזוג?' });
   }
+  // the album: once ordered (Liel's e-mail, or by hand), the couple pays for it and gets its receipt
+  if (e.past && (e.liel || m.albumOrdered)) {
+    if (!m.albumPaid) out.push({ lvl: 'warn', t: 'לקבל תשלום על האלבומים' });
+    else if (!m.albumReceipt) out.push({ lvl: 'warn', t: 'לשלוח קבלה על האלבומים' });
+  }
   // after the wedding: paying the second shooter and getting their receipt stay open until ticked (after the couple's balance)
   if (e.past && e.date >= AUTO_START) {
     const sp = secondPay(e);
