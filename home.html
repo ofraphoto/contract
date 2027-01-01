@@ -70,6 +70,7 @@
     .links { grid-template-columns: 1fr 1fr; }
     .hello { font-size:26px; }
   }
+.todo a.togo { color:inherit; text-decoration:none; display:block; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,7 +154,7 @@ function summary(d) {
   const alb = d.events.filter(e => e.past && delivered(e) && !e.manual.albumDone && (e.manual.albumStart || e.manual.albumOrdered || e.liel));
   // exactly the list of the events screen (tasks.js), one line per wedding
   TODAY = d.today; DELIVERY = D;
-  const todo = todoItems(d.events).concat(offerTodo(d)).concat(typeof albumTodo === 'function' ? albumTodo(d) : []).map(i => [i.lvl === 'err', nameOf(i.e), i.t]);
+  const todo = todoItems(d.events).concat(offerTodo(d)).concat(typeof albumTodo === 'function' ? albumTodo(d) : []).map(i => [i.lvl === 'err', nameOf(i.e), i.t, i.e.id]);
 
   $('s-up').textContent = up.length; $('s-edit').textContent = edit.length;
   $('s-alb').textContent = alb.length + (d.lielOrphans || []).length; $('s-todo').textContent = todo.length;
@@ -168,7 +169,7 @@ function summary(d) {
   }
   $('todo').hidden = !todo.length;
   $('todo').innerHTML = '<h3>דורש טיפול <a href="' + PAGES.events + '">לכל הפרטים ←</a></h3><ul>' +
-    todo.slice(0, 5).map(t => '<li><span class="dot ' + (t[0] ? 'err' : '') + '"></span><b>' + esc(t[1]) + '</b> · ' + esc(t[2]) + '</li>').join('') +
+    todo.slice(0, 5).map(t => '<li><a class="togo" href="' + esc(PAGES.events.replace('events.html', 'events.html?go=' + encodeURIComponent(t[3]))) + '"><span class="dot ' + (t[0] ? 'err' : '') + '"></span><b>' + esc(t[1]) + '</b> · ' + esc(t[2]) + '</a></li>').join('') +
     (todo.length > 5 ? '<li class="muted">ועוד ' + (todo.length - 5) + '...</li>' : '') + '</ul>';
 }
 // fast open: the last data saved on this device first (shared with the events screen), then fresh from the server

@@ -146,7 +146,8 @@
 #q-none { margin:8px 2px 0; }
 #q + #q-none + #upcoming-box h2, #q + #q-none[hidden] + #upcoming-box h2 { margin-top:8px; }
 .awrow { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:14px; }
-.awrow b { font-size:15px; }
+.awrow > b { font-size:15px; }
+.awrow.flash { outline:2px solid var(--accent); outline-offset:2px; border-radius:10px; }
 .awrow .awbtn { margin-inline-start:auto; }
 </style>
 </head>
@@ -785,9 +786,9 @@ function awBtn(x, k, label, doneLabel, on) {
 function renderAW() {
   const l = (DATA && DATA.albumWait) || [];
   $('aw-box').hidden = !l.length; $('aw-count').textContent = l.length;
-  $('aw').innerHTML = l.map(x => '<div class="awrow"><b>' + esc(x.name) + '</b><span class="muted">' + esc(x.date.split('-').reverse().join('.')) + '</span>' +
-    (x.receiptName ? '<span>קבלה על שם: ' + esc(x.receiptName) + '</span>' : '') +
-    (x.email ? '<span dir="ltr">' + esc(x.email) + '</span>' : '') +
+  $('aw').innerHTML = l.map(x => '<div class="awrow" id="ev-aw:' + esc(x.id) + '"><b>' + esc(x.name) + '</b><span class="muted">' + esc(x.date.split('-').reverse().join('.')) + '</span>' +
+    (x.receiptName ? '<span><span class="muted">שם לקבלה:</span> <b>' + esc(x.receiptName) + '</b> <button class="linkbtn" data-copy="' + esc(x.receiptName) + '">העתקה</button></span>' : '') +
+    (x.email ? '<span><span class="muted">מייל לקבלה:</span> <b dir="ltr">' + esc(x.email) + '</b> <button class="linkbtn" data-copy="' + esc(x.email) + '">העתקה</button></span>' : '') +
     '<span class="awbtn">' + (x.ordered
       ? '<span class="st done">אלבומים הוזמנו' + (x.liel ? ' (ליאל #' + esc(x.liel) + ')' : '') + '</span> ' +
         awBtn(x, 'albumPaid', 'תשלום עבור אלבומים התקבל', 'תשלום עבור אלבומים התקבל', true) + ' ' +
@@ -804,7 +805,17 @@ document.addEventListener('click', ev => {
     renderAW(); toast('סומן: ' + ({ albumOrdered: 'אלבומים הוזמנו', albumPaid: 'תשלום עבור אלבומים התקבל', albumReceipt: 'נשלחה קבלה על האלבומים' })[k]);
   }).catch(err => { b.disabled = false; alert('לא נשמר: ' + (err.message || err)); });
 });
-{ const render1 = render; render = function () { render1.apply(this, arguments); try { renderAW(); } catch (err) { console.error(err); } }; }
+{ const render1 = render; render = function () { render1.apply(this, arguments); try { renderAW(); } catch (err) { console.error(err); } goOnce(); }; }
+// ?go=<id> (a to-do line on the home screen): scroll to that card once the data is there
+let GONE = false;
+function goOnce() {
+  if (GONE) return;
+  const id = new URLSearchParams(location.search).get('go'); if (!id) { GONE = true; return; }
+  const el = document.getElementById('ev-' + id); if (!el) return;
+  GONE = true;
+  if (el.closest('details')) el.closest('details').open = true;
+  setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }, 150);
+}
 </script>
 </body>
 </html>
