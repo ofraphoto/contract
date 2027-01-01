@@ -145,6 +145,9 @@
 .search { width:100%; box-sizing:border-box; margin:46px 0 0; padding:10px 14px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:15px; background:#fff; }
 #q-none { margin:8px 2px 0; }
 #q + #q-none + #upcoming-box h2, #q + #q-none[hidden] + #upcoming-box h2 { margin-top:8px; }
+.awrow { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:14px; }
+.awrow b { font-size:15px; }
+.awrow .awbtn { margin-inline-start:auto; }
 </style>
 </head>
 <body>
@@ -161,6 +164,7 @@
   <div id="after-box" hidden><h2>אחרי החתונה: בעריכה <span class="count" id="after-count"></span></h2><div id="after"></div></div>
   <div id="albums-box" hidden><h2>אלבומים בתהליך <span class="count" id="albums-count"></span></h2><div id="albums"></div></div>
   <details class="box" id="done-box" hidden><summary>הושלמו לאחרונה (<span id="done-count"></span>)</summary><div id="done"></div></details>
+  <details class="box" id="aw-box" hidden><summary>עוד לא הזמינו אלבום (<span id="aw-count"></span>)</summary><div id="aw"></div></details>
   <details class="box" id="tent-box" hidden><summary>לא סגור עדיין (<span id="tent-count"></span>)</summary><div id="tent"></div></details>
   <details class="box" id="orph-box" hidden><summary>חוזים בלי אירוע ביומן (<span id="orph-count"></span>)</summary>
     <p class="muted">חוזים שלא מצאתי להם חתונה צבועה בוורוד ביומן באותו תאריך. כדאי לבדוק שהאירוע קיים ביומן ושהצבע שלו נכון.</p>
@@ -772,6 +776,24 @@ function applySearch() {
 }
 document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'q') applySearch(); });
 { const render0 = render; render = function () { render0.apply(this, arguments); try { applySearch(); } catch (err) { console.error(err); } }; }
+
+// ---- "עוד לא הזמינו אלבום" (1.1.2027): weddings of the last 8 months with no album order yet; a tick takes them off
+function renderAW() {
+  const l = (DATA && DATA.albumWait) || [];
+  $('aw-box').hidden = !l.length; $('aw-count').textContent = l.length;
+  $('aw').innerHTML = l.map(x => '<div class="awrow"><b>' + esc(x.name) + '</b><span class="muted">' + esc(x.date.split('-').reverse().join('.')) + '</span>' +
+    (x.receiptName ? '<span>קבלה על שם: ' + esc(x.receiptName) + '</span>' : '') +
+    (x.email ? '<span dir="ltr">' + esc(x.email) + '</span>' : '') +
+    '<button class="st awbtn" data-aw="' + esc(x.id) + '">אלבומים הוזמנו</button></div>').join('');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('button[data-aw]'); if (!b) return;
+  const id = b.dataset.aw; b.disabled = true;
+  api('mark', { key: KEY, eventId: id, field: 'albumOrdered', value: '1' })
+    .then(() => { DATA.albumWait = (DATA.albumWait || []).filter(x => x.id !== id); renderAW(); toast('סומן: אלבומים הוזמנו'); })
+    .catch(err => { b.disabled = false; alert('לא נשמר: ' + (err.message || err)); });
+});
+{ const render1 = render; render = function () { render1.apply(this, arguments); try { renderAW(); } catch (err) { console.error(err); } }; }
 </script>
 </body>
 </html>
