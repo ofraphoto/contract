@@ -149,9 +149,9 @@
 .awrow > b { font-size:15px; }
 .awrow.flash { outline:2px solid var(--accent); outline-offset:2px; border-radius:10px; }
 .awrow .awbtn { margin-inline-start:auto; }
-#totop { position:fixed; left:18px; bottom:calc(22px + env(safe-area-inset-bottom)); width:46px; height:46px; border-radius:50%; border:0; background:color-mix(in srgb, var(--accent) 78%, #fff); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.22); cursor:pointer; z-index:50; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s, transform .2s; }
+#totop { position:fixed; left:18px; bottom:calc(55px + env(safe-area-inset-bottom)); width:46px; height:46px; border-radius:50%; border:0; background:color-mix(in srgb, var(--accent) 68%, transparent); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.22); cursor:pointer; z-index:50; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s, transform .2s; }
 #totop svg { width:22px; height:22px; }
-body:has(#lastday) #totop { bottom:calc(88px + env(safe-area-inset-bottom)); }   /* the planning circle is there: above it */
+body:has(#lastday) #totop { bottom:calc(90px + env(safe-area-inset-bottom)); }   /* the planning circle is there: above it */
 #totop.on { opacity:1; transform:none; pointer-events:auto; }
 #totop:active { transform:scale(.94); }
 </style>
