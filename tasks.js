@@ -82,6 +82,11 @@ function issues(e) {
   return out;
 }
 
+// the album list: an ordered album waiting for its payment / receipt is a to-do line too
+function albumTodo(d) {
+  return ((d && d.albumWait) || []).filter(x => x.ordered && !x.albumReceipt).map(x => ({ e: { id: 'aw:' + x.id, name: x.name, title: x.name, notes: [], form: null, manual: {}, date: x.date },
+    lvl: 'warn', t: x.albumPaid ? 'לשלוח קבלה על האלבומים' : 'לקבל תשלום על האלבומים' }));
+}
 // a questionnaire link the couple has not filled yet: a line of its own in the to-do list
 function offerName(o) { const nm = [o.bride, o.groom].map(s => String(s || '').trim().split(/\s+/)[0]).filter(Boolean); return nm.length === 2 ? nm[0] + ' ו' + nm[1] : (nm[0] || 'זוג חדש'); }
 function offerTodo(d) {

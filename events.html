@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="app.js"></script>
-<script src="tasks.js?v=13"></script>
+<script src="tasks.js?v=14"></script>
 <title>ניהול אירועים · עֹפרה צלמת</title>
 <base target="_top">
 <style>
@@ -550,7 +550,7 @@ function render() {
     '<span class="when">' + esc(CT[c.status]) + '</span></div></div>').join('');
 
   // to-do list
-  const items = todoItems(ev).concat(offerTodo(DATA));                                  // the same list as on the home screen (tasks.js)
+  const items = todoItems(ev).concat(offerTodo(DATA)).concat(typeof albumTodo === 'function' ? albumTodo(DATA) : []);                                  // the same list as on the home screen (tasks.js)
   $('todo').hidden = false;
   $('todo').innerHTML = items.length
     ? '<h3>דורש טיפול</h3><ul>' + items.map(i =>
@@ -777,21 +777,32 @@ function applySearch() {
 document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'q') applySearch(); });
 { const render0 = render; render = function () { render0.apply(this, arguments); try { applySearch(); } catch (err) { console.error(err); } }; }
 
-// ---- "עוד לא הזמינו אלבום" (1.1.2027): weddings of the last 8 months with no album order yet; a tick takes them off
+// ---- "עוד לא הזמינו אלבום" (1.1.2027): gallery sent over three months ago, until the album's receipt;
+// once the album is ordered (Liel's e-mail, or the button) its payment and receipt are ticked here too
+function awBtn(x, k, label, doneLabel, on) {
+  return x[k] ? '<span class="st done">' + doneLabel + '</span>' : '<button class="st' + (on ? ' now' : '') + '" data-aw="' + esc(x.id) + '" data-awk="' + k + '">' + label + '</button>';
+}
 function renderAW() {
   const l = (DATA && DATA.albumWait) || [];
   $('aw-box').hidden = !l.length; $('aw-count').textContent = l.length;
   $('aw').innerHTML = l.map(x => '<div class="awrow"><b>' + esc(x.name) + '</b><span class="muted">' + esc(x.date.split('-').reverse().join('.')) + '</span>' +
     (x.receiptName ? '<span>קבלה על שם: ' + esc(x.receiptName) + '</span>' : '') +
     (x.email ? '<span dir="ltr">' + esc(x.email) + '</span>' : '') +
-    '<button class="st awbtn" data-aw="' + esc(x.id) + '">אלבומים הוזמנו</button></div>').join('');
+    '<span class="awbtn">' + (x.ordered
+      ? '<span class="st done">אלבומים הוזמנו' + (x.liel ? ' (ליאל #' + esc(x.liel) + ')' : '') + '</span> ' +
+        awBtn(x, 'albumPaid', 'תשלום עבור אלבומים התקבל', 'תשלום עבור אלבומים התקבל', true) + ' ' +
+        awBtn(x, 'albumReceipt', 'נשלחה קבלה על האלבומים', 'נשלחה קבלה על האלבומים', !!x.albumPaid)
+      : '<button class="st" data-aw="' + esc(x.id) + '" data-awk="albumOrdered">אלבומים הוזמנו</button>') + '</span></div>').join('');
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('button[data-aw]'); if (!b) return;
-  const id = b.dataset.aw; b.disabled = true;
-  api('mark', { key: KEY, eventId: id, field: 'albumOrdered', value: '1' })
-    .then(() => { DATA.albumWait = (DATA.albumWait || []).filter(x => x.id !== id); renderAW(); toast('סומן: אלבומים הוזמנו'); })
-    .catch(err => { b.disabled = false; alert('לא נשמר: ' + (err.message || err)); });
+  const id = b.dataset.aw, k = b.dataset.awk || 'albumOrdered'; b.disabled = true;
+  api('mark', { key: KEY, eventId: id, field: k, value: '1' }).then(() => {
+    const x = (DATA.albumWait || []).find(y => y.id === id);
+    if (x) { if (k === 'albumOrdered') x.ordered = true; else x[k] = new Date().toISOString(); }
+    if (k === 'albumReceipt') DATA.albumWait = DATA.albumWait.filter(y => y.id !== id);   // done: off the list
+    renderAW(); toast('סומן: ' + ({ albumOrdered: 'אלבומים הוזמנו', albumPaid: 'תשלום עבור אלבומים התקבל', albumReceipt: 'נשלחה קבלה על האלבומים' })[k]);
+  }).catch(err => { b.disabled = false; alert('לא נשמר: ' + (err.message || err)); });
 });
 { const render1 = render; render = function () { render1.apply(this, arguments); try { renderAW(); } catch (err) { console.error(err); } }; }
 </script>
