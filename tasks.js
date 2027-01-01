@@ -93,8 +93,10 @@ function offerTodo(d) {
 function todoItems(ev) {
   const upcoming = ev.filter(e => !e.past && !e.tentative).sort((a, b) => a.date.localeCompare(b.date) || String(a.time || '').localeCompare(String(b.time || '')));
   const after = ev.filter(e => e.past && !isDelivered(e)).sort((a, b) => dueDate(a).localeCompare(dueDate(b)));
+  // gallery sent, album ordered: until the album's payment and receipt
+  const albumOpen = ev.filter(e => e.past && isDelivered(e) && !e.project && (e.liel || (e.manual && e.manual.albumOrdered)) && !(e.manual && e.manual.albumReceipt));
   const items = [];
-  [...upcoming, ...after].forEach(e => { const is = issues(e); if (is.length)
+  [...upcoming, ...after, ...albumOpen].forEach(e => { const is = issues(e); if (is.length)
     items.push({ e, sec: is.some(i => i.sec), lvl: is.some(i => i.lvl === 'err') ? 'err' : 'warn', t: is.map(i => i.t).join(' · ') }); });
   // weddings without a second shooter at the top, then the urgent ones
   items.sort((a, b) => ((b.sec ? 1 : 0) - (a.sec ? 1 : 0)) || ((a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1)));
